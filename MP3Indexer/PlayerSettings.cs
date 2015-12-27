@@ -10,6 +10,13 @@ namespace MP3Player
 	public class PlayerSettings
 	{
 
+		private bool m_bSingleInstance = false;
+		public bool SingleInstance
+		{
+			get { return m_bSingleInstance; }
+			set { m_bSingleInstance = value; }
+		}
+
 		private bool m_bAlwaysOnTopCompact = false;
 		public bool AlwaysOnTopCompact
 		{
@@ -80,11 +87,25 @@ namespace MP3Player
 			set { m_bIgnoreTheSort = value; }
 		}
 
-		private string m_sDefaultLibraryAction = string.Empty;
+		private bool m_bShowPlaylistIndexInCompactMode = true;
+		public bool ShowPlaylistIndexInCompactMode
+		{
+			get { return m_bShowPlaylistIndexInCompactMode; }
+			set { m_bShowPlaylistIndexInCompactMode = value; }
+		}
+
+		private string m_sDefaultLibraryAction = PlayerSettings.Actions.Enqueue;
 		public string DefaultLibraryAction
 		{
 			get { return m_sDefaultLibraryAction; }
 			set { m_sDefaultLibraryAction = value; }
+		}
+
+		private string m_sDefaultFileAction = PlayerSettings.Actions.Play;
+		public string DefaultFileAction
+		{
+			get { return m_sDefaultFileAction; }
+			set { m_sDefaultFileAction = value; }
 		}
 
 		private int m_nLastPlayingIndex = 0;
@@ -99,6 +120,27 @@ namespace MP3Player
 		{
 			get { return m_nLastPlayingTime; }
 			set { m_nLastPlayingTime = value; }
+		}
+
+		private int m_nLastVolume = 1000;
+		public int LastVolume
+		{
+			get { return m_nLastVolume; }
+			set { m_nLastVolume = value; }
+		}
+
+		private int m_nLastBalance = 500;
+		public int LastBalance
+		{
+			get { return m_nLastBalance; }
+			set { m_nLastBalance = value; }
+		}
+
+		private bool m_bLastMuted = false;
+		public bool LastMuted
+		{
+			get { return m_bLastMuted; }
+			set { m_bLastMuted = value; }
 		}
 
 		private string m_sDefaultPlaylistFile = "playlist.m3u8";
@@ -120,6 +162,34 @@ namespace MP3Player
 		{
 			get { return m_szDefaultCompactSize; }
 			set { m_szDefaultCompactSize = value; }
+		}
+
+		private Point m_ptDefaultCompactLocation = new Point(-1, -1);
+		public Point DefaultCompactLocation
+		{
+			get { return m_ptDefaultCompactLocation; }
+			set { m_ptDefaultCompactLocation = value; }
+		}
+
+		private Size m_szDefaultMetadataSize = new Size(632, 360);
+		public Size DefaultMetadataSize
+		{
+			get { return m_szDefaultMetadataSize; }
+			set { m_szDefaultMetadataSize = value; }
+		}
+
+		private bool m_bCompactMode = false;
+		public bool CompactMode
+		{
+			get { return m_bCompactMode; }
+			set { m_bCompactMode = value; }
+		}
+
+		public static class Actions
+		{
+			public const string Replace = "replace";
+			public const string Play = "play";
+			public const string Enqueue = "enqueue";
 		}
 
 		/// <summary>

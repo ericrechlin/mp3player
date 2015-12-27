@@ -22,6 +22,7 @@ namespace MP3Player
 			{
 				if (m_connection.State != ConnectionState.Open)
 				{
+					Directory.SetCurrentDirectory(Path.GetDirectoryName(Application.ExecutablePath));
 					m_connection.Open();
 				}
 				return m_connection;
@@ -191,7 +192,7 @@ namespace MP3Player
 				StringBuilder sbInnerClause = new StringBuilder();
 				if ((fields & SearchFields.Title) != SearchFields.None)
 				{
-					sbInnerClause.Append("T.TITLE like " + MediaLibrary.FormatSQL(sItem, true));
+					sbInnerClause.Append("TITLE like " + MediaLibrary.FormatSQL(sItem, true));
 				}
 
 				if ((fields & SearchFields.Artist) != SearchFields.None)
@@ -201,7 +202,7 @@ namespace MP3Player
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("T.ARTIST like " + MediaLibrary.FormatSQL(sItem, true));
+					sbInnerClause.Append("ARTIST like " + MediaLibrary.FormatSQL(sItem, true));
 				}
 
 				if ((fields & SearchFields.Album) != SearchFields.None)
@@ -211,7 +212,7 @@ namespace MP3Player
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("T.ALBUM like " + MediaLibrary.FormatSQL(sItem, true));
+					sbInnerClause.Append("ALBUM like " + MediaLibrary.FormatSQL(sItem, true));
 				}
 
 				if ((fields & SearchFields.AlbumArtist) != SearchFields.None)
@@ -221,7 +222,7 @@ namespace MP3Player
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("T.ALBUMARTIST like " + MediaLibrary.FormatSQL(sItem, true));
+					sbInnerClause.Append("ALBUMARTIST like " + MediaLibrary.FormatSQL(sItem, true));
 				}
 
 				if ((fields & SearchFields.Year) != SearchFields.None)
@@ -231,7 +232,7 @@ namespace MP3Player
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("T.YEAR like " + MediaLibrary.FormatSQL(sItem, true));
+					sbInnerClause.Append("YEAR like " + MediaLibrary.FormatSQL(sItem, true));
 				}
 
 				if ((fields & SearchFields.Genre) != SearchFields.None)
@@ -241,7 +242,7 @@ namespace MP3Player
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("T.GENRE like " + MediaLibrary.FormatSQL(sItem, true));
+					sbInnerClause.Append("GENRE like " + MediaLibrary.FormatSQL(sItem, true));
 				}
 
 				if ((fields & SearchFields.Filename) != SearchFields.None)
@@ -251,7 +252,7 @@ namespace MP3Player
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("T.FILENAME like " + MediaLibrary.FormatSQL(sItem, true));
+					sbInnerClause.Append("FILENAME like " + MediaLibrary.FormatSQL(sItem, true));
 				}
 
 				sbWhereClause.Append(sbInnerClause.ToString());
@@ -361,7 +362,7 @@ namespace MP3Player
 		/// </summary>
 		/// <param name="sPath"></param>
 		/// <param name="bForceHashRecalc"></param>
-		public static void AddPathToLibrary(string sPath, bool bForceHashRecalc)
+		public static void AddPathToLibrary(IProgressMonitor userInterface, string sPath, bool bForceHashRecalc)
 		{
 			int nCount = 0;
 			bool bValidate = false;
@@ -389,6 +390,8 @@ namespace MP3Player
 			foreach (string sFile in asFiles)
 			{
 				AddFileToLibrary(sFile, bValidate, bForceHashRecalc);
+				ProgressMonitorArgs e = new ProgressMonitorArgs(asFiles.Length, nCount, sFile);
+				userInterface.ShowProgress(System.Threading.Thread.CurrentThread, e);
 
 				nCount++;
 
@@ -404,16 +407,16 @@ namespace MP3Player
 		/// Refreshes the library for the given path, adding new files, removing missing files, and refreshing ID3 tags.
 		/// </summary>
 		/// <param name="sFile"></param>
-		public static void RefreshLibraryForPath(string sPath)
+		public static void RefreshLibraryForPath(IProgressMonitor userInterface, string sPath)
 		{
-			AddPathToLibrary(sPath, false);
+			AddPathToLibrary(userInterface, sPath, false);
 		}
 
 		/// <summary>
 		/// Reloads the library for the given path, wiping out everything and starting over.
 		/// </summary>
 		/// <param name="sFile"></param>
-		public static void ReloadLibraryForPath(string sPath)
+		public static void ReloadLibraryForPath(IProgressMonitor userInterface, string sPath)
 		{
 			using (SQLiteTransaction trans = MediaLibrary.Database.BeginTransaction())
 			{
@@ -422,7 +425,7 @@ namespace MP3Player
 					string sSQL = "delete from TRACKS where FILENAME like " + FormatSQL(sPath + "%");
 
 					ExecuteNonQuery(sSQL);
-					AddPathToLibrary(sPath, true);
+					AddPathToLibrary(userInterface, sPath, true);
 				}
 				catch (Exception ex)
 				{
@@ -608,7 +611,11 @@ namespace MP3Player
 		/// <param name="sFile"></param>
 		public static void DeleteLibrary(string sWhere)
 		{
-			string sSQL = "delete from TRACKS where " + sWhere;
+			if (string.IsNullOrEmpty(sWhere))
+			{
+				sWhere = " where 1 = 0";
+			}
+			string sSQL = "delete from TRACKS " + sWhere;
 			ExecuteNonQuery(sSQL);
 		}
 

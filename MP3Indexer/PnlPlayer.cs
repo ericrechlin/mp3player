@@ -32,6 +32,8 @@ namespace MP3Player
 
 			m_tmrPlaying.Interval = 100;
 			m_tmrPlaying.Tick += new EventHandler(m_tmrPlaying_Tick);
+
+			m_gbxCurrentlyPlaying.Dock = DockStyle.Fill;
 		}
 
 		/// <summary>
@@ -174,6 +176,11 @@ namespace MP3Player
 					sTrackInfoShade += " (" + MediaUtil.MSToTime(m_trackInfo.Duration.Value) + ")";
 				}
 
+				if (MediaUtil.Settings.ShowPlaylistIndexInCompactMode)
+				{
+					sTrackInfoShade = m_lviCurrent.Text + ". " + sTrackInfoShade;
+				}
+
 				m_frmMain.Text = sTrackInfo + " - MP3 Player";
 				m_frmMain.WindowShade.TrackInfo = sTrackInfoShade;
 				m_frmMain.TrayIcon.Text = this.Text.Length > 63 ? this.Text.Substring(0, 63) : this.Text;
@@ -252,6 +259,7 @@ namespace MP3Player
 		/// </summary>
 		public void Play()
 		{
+			m_media.Muted = m_chkMute.Checked;
 			m_media.Play();
 			m_tmrPlaying.Start();
 			m_btnPlay.Enabled = false;
@@ -297,6 +305,9 @@ namespace MP3Player
 			m_btnStop.BackgroundImage = global::MP3Player.Properties.Resources.stop_gray;
 			this.Text = "MP3 Player";
 
+			m_media.Dispose();
+			m_media = new MediaInterface();
+
 			OnStopped(new EventArgs());
 		}
 
@@ -340,6 +351,15 @@ namespace MP3Player
 		{
 			get { return m_trkVolume.Value; }
 			set { m_trkVolume.Value = value; }
+		}
+
+		/// <summary>
+		/// Gets or sets the balance.
+		/// </summary>
+		public int Balance
+		{
+			get { return m_trkBalance.Value; }
+			set { m_trkBalance.Value = value; }
 		}
 
 		/// <summary>
@@ -573,7 +593,10 @@ namespace MP3Player
 		/// <param name="e"></param>
 		private void m_chkMute_CheckedChanged(object sender, EventArgs e)
 		{
-			m_media.Muted = m_chkMute.Checked;
+			if (m_media != null)
+			{
+				m_media.Muted = m_chkMute.Checked;
+			}
 		}
 
 		/// <summary>
@@ -786,6 +809,33 @@ namespace MP3Player
 			if (m_lviCurrent != null)
 			{
 				m_gbxCurrentlyPlaying.Text = "Currently Playing Playlist Track " + m_lviCurrent.Text;
+			}
+		}
+
+		/// <summary>
+		/// Play or enqueue any files dropped on this control.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void PnlPlayer_DragDrop(object sender, DragEventArgs e)
+		{
+			if (e.Data.GetDataPresent(DataFormats.FileDrop))
+			{
+				string[] asFileDropped = (string[])e.Data.GetData(DataFormats.FileDrop);
+				m_frmMain.PerformDefaultFileOption(asFileDropped);
+			}
+		}
+
+		/// <summary>
+		/// Allow files to be dropped on this control.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void PnlPlayer_DragEnter(object sender, DragEventArgs e)
+		{
+			if (e.Data.GetDataPresent(DataFormats.FileDrop))
+			{
+				e.Effect = DragDropEffects.Copy;
 			}
 		}
 

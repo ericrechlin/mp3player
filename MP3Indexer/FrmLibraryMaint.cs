@@ -9,9 +9,18 @@ using System.IO;
 
 namespace MP3Player
 {
-	public partial class FrmLibraryMaint : Form
+	public partial class FrmLibraryMaint : Form, IProgressMonitor
 	{
 		private string m_sLastWhereClause;
+		private int m_nGroupNo = 1;
+		private int m_nGroups = 1;
+		private Timer m_timer = new Timer();
+		private string[] m_asFilesToLoad;
+
+		private const string DefaultStatus = "Drag and drop files here to add them to the library";
+		public static string ProgressStatus = FrmLibraryMaint.DefaultStatus;
+		public static int ProgressMaximum = 1;
+		public static int ProgressCurrent = 0;
 
 		public FrmLibraryMaint(string sLastWhereClause)
 		{
@@ -26,8 +35,39 @@ namespace MP3Player
 			{
 				m_lbxPaths.Items.Add(sPath);
 			}
+
+			// Refresh progress meter and job status every 500 ms
+			m_timer.Interval = 500;
+			m_timer.Tick += new EventHandler(m_timer_Tick);
+			m_timer.Start();
 		}
 
+		/// <summary>
+		/// Refreshes the progress bar and the status label with the current job's progress.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_timer_Tick(object sender, EventArgs e)
+		{
+			if (!m_pbProgress.IsDisposed && !m_lblDragAndDrop.IsDisposed)
+			{
+				m_pbProgress.Maximum = FrmLibraryMaint.ProgressMaximum;
+				m_pbProgress.Value = FrmLibraryMaint.ProgressCurrent;
+				m_lblDragAndDrop.Text = FrmLibraryMaint.ProgressStatus;
+				if (FrmLibraryMaint.ProgressStatus == FrmLibraryMaint.DefaultStatus)
+				{
+					m_lblDragAndDrop.TextAlign = ContentAlignment.MiddleCenter;
+				}
+				else
+				{
+					m_lblDragAndDrop.TextAlign = ContentAlignment.MiddleLeft;
+				}
+			}
+		}
+
+		/// <summary>
+		/// Outputs any media library related errors that have been accumulated.
+		/// </summary>
 		public static void PublishErrors()
 		{
 			if (MediaLibrary.Errors.Count > 0)
@@ -66,7 +106,9 @@ namespace MP3Player
 
 			MediaLibrary.AddPath(m_txtPath.Text);
 
-			MediaLibrary.AddPathToLibrary(m_txtPath.Text, false);
+			m_nGroupNo = 1;
+			m_nGroups = 1;
+			MediaLibrary.AddPathToLibrary(this, m_txtPath.Text, false);
 			this.UseWaitCursor = false;
 			FrmLibraryMaint.PublishErrors();
 		}
@@ -94,21 +136,39 @@ namespace MP3Player
 			if (e.Data.GetDataPresent(DataFormats.FileDrop))
 			{
 				this.UseWaitCursor = true;
-				string[] asFileDropped = (string[])e.Data.GetData(DataFormats.FileDrop);
-				foreach (string sFileDropped in asFileDropped)
-				{
-					if (Directory.Exists(sFileDropped))
-					{
-						MediaLibrary.AddPathToLibrary(sFileDropped, false);
-					}
-					else
-					{
-						MediaLibrary.AddFileToLibrary(sFileDropped, true, true);
-					}
-				}
+				m_asFilesToLoad = (string[])e.Data.GetData(DataFormats.FileDrop);
+				FrmMain.Worker.DoWork += new DoWorkEventHandler(Worker_DoWorkDragDrop);
+				FrmMain.Worker.RunWorkerCompleted += new RunWorkerCompletedEventHandler(Worker_RunWorkerCompleted);
+				FrmMain.Worker.RunWorkerAsync();
 				this.UseWaitCursor = false;
 				FrmLibraryMaint.PublishErrors();
 			}
+		}
+
+		/// <summary>
+		/// Handles dropping files onto this window.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void Worker_DoWorkDragDrop(object sender, DoWorkEventArgs e)
+		{
+			m_nGroups = m_asFilesToLoad.Length;
+			m_nGroupNo = 1;
+			foreach (string sFileDropped in m_asFilesToLoad)
+			{
+				if (Directory.Exists(sFileDropped))
+				{
+					MediaLibrary.AddPathToLibrary(this, sFileDropped, false);
+				}
+				else
+				{
+					MediaLibrary.AddFileToLibrary(sFileDropped, true, true);
+				}
+
+				m_nGroupNo++;
+			}
+			FrmLibraryMaint.ProgressCurrent = 0;
+			FrmMain.Worker.DoWork -= new DoWorkEventHandler(Worker_DoWorkDragDrop);
 		}
 
 		/// <summary>
@@ -199,9 +259,12 @@ namespace MP3Player
 			}
 
 			this.UseWaitCursor = true;
+			m_nGroupNo = 1;
+			m_nGroups = m_lbxPaths.Items.Count;
 			foreach (string sPath in m_lbxPaths.Items)
 			{
-				MediaLibrary.ReloadLibraryForPath(sPath);
+				MediaLibrary.ReloadLibraryForPath(this, sPath);
+				m_nGroupNo++;
 			}
 
 			MediaLibrary.RefreshTagsAndRemoveMissingAdditionalTracks();
@@ -232,9 +295,12 @@ namespace MP3Player
 			}
 
 			this.UseWaitCursor = true;
+			m_nGroupNo = 1;
+			m_nGroups = m_lbxPaths.Items.Count;
 			foreach (string sPath in m_lbxPaths.Items)
 			{
-				MediaLibrary.RefreshLibraryForPath(sPath);
+				MediaLibrary.RefreshLibraryForPath(this, sPath);
+				m_nGroupNo++;
 			}
 
 			MediaLibrary.RemoveMissing(false);
@@ -265,9 +331,12 @@ namespace MP3Player
 			}
 
 			this.UseWaitCursor = true;
+			m_nGroupNo = 1;
+			m_nGroups = m_lbxPaths.SelectedItems.Count;
 			foreach (string sPath in m_lbxPaths.SelectedItems)
 			{
-				MediaLibrary.ReloadLibraryForPath(sPath);
+				MediaLibrary.ReloadLibraryForPath(this, sPath);
+				m_nGroupNo++;
 			}
 			this.UseWaitCursor = false;
 			FrmLibraryMaint.PublishErrors();
@@ -291,10 +360,13 @@ namespace MP3Player
 			}
 
 			this.UseWaitCursor = true;
+			m_nGroupNo = 1;
+			m_nGroups = m_lbxPaths.SelectedItems.Count;
 			foreach (string sPath in m_lbxPaths.SelectedItems)
 			{
-				MediaLibrary.RefreshLibraryForPath(sPath);
+				MediaLibrary.RefreshLibraryForPath(this, sPath);
 				MediaLibrary.RemoveMissing(false, sPath);
+				m_nGroupNo++;
 			}
 			this.UseWaitCursor = false;
 			FrmLibraryMaint.PublishErrors();
@@ -353,6 +425,34 @@ namespace MP3Player
 			FrmLibrarySQL frm = new FrmLibrarySQL();
 			frm.ShowDialog();
 		}
+
+		/// <summary>
+		/// Resets the progress meter and restores the status text when a library job finishes running.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void Worker_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
+		{
+			FrmLibraryMaint.ProgressCurrent = 0;
+			FrmLibraryMaint.ProgressMaximum = 1;
+			FrmLibraryMaint.ProgressStatus = FrmLibraryMaint.DefaultStatus;
+		}
+
+		#region IProgressMonitor Members
+
+		/// <summary>
+		/// Stores the progress from the worker thread so the timer on the main thread can refresh the progress.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		public void ShowProgress(object sender, ProgressMonitorArgs e)
+		{
+			FrmLibraryMaint.ProgressMaximum = e.Total * m_nGroups;
+			FrmLibraryMaint.ProgressCurrent = e.Current + ((m_nGroupNo - 1) * e.Total);
+			FrmLibraryMaint.ProgressStatus = e.Status;
+		}
+
+		#endregion IProgressMonitor Members
 
 	}
 }

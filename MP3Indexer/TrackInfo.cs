@@ -94,6 +94,13 @@ namespace MP3Player
 			set { m_sAlbumArtist = value; }
 		}
 
+		private string m_sPerformer;
+		public string Performer
+		{
+			get { return m_sPerformer; }
+			set { m_sPerformer = value; }
+		}
+
 		private string m_sComments;
 		public string Comments
 		{

@@ -30,27 +30,30 @@ namespace MP3Player
 		{
 			this.m_tabsMain = new System.Windows.Forms.TabControl();
 			this.m_tbpBasic = new System.Windows.Forms.TabPage();
+			this.m_pnlBasic = new MP3Player.FrmMetadata.PnlNoFlicker();
+			this.m_lblPerformer = new System.Windows.Forms.Label();
+			this.m_txtPerformer = new System.Windows.Forms.TextBox();
 			this.m_btnSave = new System.Windows.Forms.Button();
-			this.m_lblTrackOf = new System.Windows.Forms.Label();
-			this.m_txtTrackCount = new System.Windows.Forms.TextBox();
-			this.m_txtFileName = new System.Windows.Forms.TextBox();
-			this.m_cbxGenre = new System.Windows.Forms.ComboBox();
-			this.m_txtTitle = new System.Windows.Forms.TextBox();
-			this.m_lblGenre = new System.Windows.Forms.Label();
-			this.m_txtArtist = new System.Windows.Forms.TextBox();
-			this.m_lblTrack = new System.Windows.Forms.Label();
-			this.m_txtAlbum = new System.Windows.Forms.TextBox();
-			this.m_lblComments = new System.Windows.Forms.Label();
-			this.m_txtAlbumArtist = new System.Windows.Forms.TextBox();
-			this.m_lblYear = new System.Windows.Forms.Label();
-			this.m_txtYear = new System.Windows.Forms.TextBox();
-			this.m_lblAlbumArtist = new System.Windows.Forms.Label();
 			this.m_txtComments = new System.Windows.Forms.TextBox();
-			this.m_lblAlbum = new System.Windows.Forms.Label();
-			this.m_txtTrack = new System.Windows.Forms.TextBox();
-			this.m_lblArtist = new System.Windows.Forms.Label();
-			this.m_lblFilename = new System.Windows.Forms.Label();
+			this.m_lblTrackOf = new System.Windows.Forms.Label();
 			this.m_lblTitle = new System.Windows.Forms.Label();
+			this.m_txtTrackCount = new System.Windows.Forms.TextBox();
+			this.m_lblFilename = new System.Windows.Forms.Label();
+			this.m_txtFileName = new System.Windows.Forms.TextBox();
+			this.m_lblArtist = new System.Windows.Forms.Label();
+			this.m_cbxGenre = new System.Windows.Forms.ComboBox();
+			this.m_txtTrack = new System.Windows.Forms.TextBox();
+			this.m_txtTitle = new System.Windows.Forms.TextBox();
+			this.m_lblAlbum = new System.Windows.Forms.Label();
+			this.m_lblGenre = new System.Windows.Forms.Label();
+			this.m_lblAlbumArtist = new System.Windows.Forms.Label();
+			this.m_txtArtist = new System.Windows.Forms.TextBox();
+			this.m_txtYear = new System.Windows.Forms.TextBox();
+			this.m_lblTrack = new System.Windows.Forms.Label();
+			this.m_lblYear = new System.Windows.Forms.Label();
+			this.m_txtAlbum = new System.Windows.Forms.TextBox();
+			this.m_txtAlbumArtist = new System.Windows.Forms.TextBox();
+			this.m_lblComments = new System.Windows.Forms.Label();
 			this.m_tbpAlbumArt = new System.Windows.Forms.TabPage();
 			this.m_pbAlbumArt = new System.Windows.Forms.PictureBox();
 			this.m_tbpAdvanced = new System.Windows.Forms.TabPage();
@@ -85,6 +88,7 @@ namespace MP3Player
 			this.m_btnClose = new System.Windows.Forms.Button();
 			this.m_tabsMain.SuspendLayout();
 			this.m_tbpBasic.SuspendLayout();
+			this.m_pnlBasic.SuspendLayout();
 			this.m_tbpAlbumArt.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this.m_pbAlbumArt)).BeginInit();
 			this.m_tbpAdvanced.SuspendLayout();
@@ -101,44 +105,73 @@ namespace MP3Player
 			this.m_tabsMain.Location = new System.Drawing.Point(4, 4);
 			this.m_tabsMain.Name = "m_tabsMain";
 			this.m_tabsMain.SelectedIndex = 0;
-			this.m_tabsMain.Size = new System.Drawing.Size(625, 328);
+			this.m_tabsMain.Size = new System.Drawing.Size(625, 354);
 			this.m_tabsMain.TabIndex = 0;
 			// 
 			// m_tbpBasic
 			// 
-			this.m_tbpBasic.Controls.Add(this.m_btnSave);
-			this.m_tbpBasic.Controls.Add(this.m_lblTrackOf);
-			this.m_tbpBasic.Controls.Add(this.m_txtTrackCount);
-			this.m_tbpBasic.Controls.Add(this.m_txtFileName);
-			this.m_tbpBasic.Controls.Add(this.m_cbxGenre);
-			this.m_tbpBasic.Controls.Add(this.m_txtTitle);
-			this.m_tbpBasic.Controls.Add(this.m_lblGenre);
-			this.m_tbpBasic.Controls.Add(this.m_txtArtist);
-			this.m_tbpBasic.Controls.Add(this.m_lblTrack);
-			this.m_tbpBasic.Controls.Add(this.m_txtAlbum);
-			this.m_tbpBasic.Controls.Add(this.m_lblComments);
-			this.m_tbpBasic.Controls.Add(this.m_txtAlbumArtist);
-			this.m_tbpBasic.Controls.Add(this.m_lblYear);
-			this.m_tbpBasic.Controls.Add(this.m_txtYear);
-			this.m_tbpBasic.Controls.Add(this.m_lblAlbumArtist);
-			this.m_tbpBasic.Controls.Add(this.m_txtComments);
-			this.m_tbpBasic.Controls.Add(this.m_lblAlbum);
-			this.m_tbpBasic.Controls.Add(this.m_txtTrack);
-			this.m_tbpBasic.Controls.Add(this.m_lblArtist);
-			this.m_tbpBasic.Controls.Add(this.m_lblFilename);
-			this.m_tbpBasic.Controls.Add(this.m_lblTitle);
+			this.m_tbpBasic.Controls.Add(this.m_pnlBasic);
 			this.m_tbpBasic.Location = new System.Drawing.Point(4, 22);
 			this.m_tbpBasic.Name = "m_tbpBasic";
 			this.m_tbpBasic.Padding = new System.Windows.Forms.Padding(3);
-			this.m_tbpBasic.Size = new System.Drawing.Size(617, 302);
+			this.m_tbpBasic.Size = new System.Drawing.Size(617, 328);
 			this.m_tbpBasic.TabIndex = 0;
 			this.m_tbpBasic.Text = "Basic Information";
 			this.m_tbpBasic.UseVisualStyleBackColor = true;
 			// 
+			// m_pnlBasic
+			// 
+			this.m_pnlBasic.Controls.Add(this.m_lblPerformer);
+			this.m_pnlBasic.Controls.Add(this.m_txtPerformer);
+			this.m_pnlBasic.Controls.Add(this.m_btnSave);
+			this.m_pnlBasic.Controls.Add(this.m_txtComments);
+			this.m_pnlBasic.Controls.Add(this.m_lblTrackOf);
+			this.m_pnlBasic.Controls.Add(this.m_lblTitle);
+			this.m_pnlBasic.Controls.Add(this.m_txtTrackCount);
+			this.m_pnlBasic.Controls.Add(this.m_lblFilename);
+			this.m_pnlBasic.Controls.Add(this.m_txtFileName);
+			this.m_pnlBasic.Controls.Add(this.m_lblArtist);
+			this.m_pnlBasic.Controls.Add(this.m_cbxGenre);
+			this.m_pnlBasic.Controls.Add(this.m_txtTrack);
+			this.m_pnlBasic.Controls.Add(this.m_txtTitle);
+			this.m_pnlBasic.Controls.Add(this.m_lblAlbum);
+			this.m_pnlBasic.Controls.Add(this.m_lblGenre);
+			this.m_pnlBasic.Controls.Add(this.m_lblAlbumArtist);
+			this.m_pnlBasic.Controls.Add(this.m_txtArtist);
+			this.m_pnlBasic.Controls.Add(this.m_txtYear);
+			this.m_pnlBasic.Controls.Add(this.m_lblTrack);
+			this.m_pnlBasic.Controls.Add(this.m_lblYear);
+			this.m_pnlBasic.Controls.Add(this.m_txtAlbum);
+			this.m_pnlBasic.Controls.Add(this.m_txtAlbumArtist);
+			this.m_pnlBasic.Controls.Add(this.m_lblComments);
+			this.m_pnlBasic.Dock = System.Windows.Forms.DockStyle.Fill;
+			this.m_pnlBasic.Location = new System.Drawing.Point(3, 3);
+			this.m_pnlBasic.Name = "m_pnlBasic";
+			this.m_pnlBasic.Size = new System.Drawing.Size(611, 322);
+			this.m_pnlBasic.TabIndex = 22;
+			// 
+			// m_lblPerformer
+			// 
+			this.m_lblPerformer.AutoSize = true;
+			this.m_lblPerformer.Location = new System.Drawing.Point(14, 138);
+			this.m_lblPerformer.Name = "m_lblPerformer";
+			this.m_lblPerformer.Size = new System.Drawing.Size(55, 13);
+			this.m_lblPerformer.TabIndex = 22;
+			this.m_lblPerformer.Text = "Performer:";
+			// 
+			// m_txtPerformer
+			// 
+			this.m_txtPerformer.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_txtPerformer.Location = new System.Drawing.Point(75, 135);
+			this.m_txtPerformer.Name = "m_txtPerformer";
+			this.m_txtPerformer.Size = new System.Drawing.Size(534, 20);
+			this.m_txtPerformer.TabIndex = 23;
+			// 
 			// m_btnSave
 			// 
 			this.m_btnSave.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-			this.m_btnSave.Location = new System.Drawing.Point(9, 272);
+			this.m_btnSave.Location = new System.Drawing.Point(7, 297);
 			this.m_btnSave.Name = "m_btnSave";
 			this.m_btnSave.Size = new System.Drawing.Size(62, 23);
 			this.m_btnSave.TabIndex = 21;
@@ -146,184 +179,184 @@ namespace MP3Player
 			this.m_btnSave.UseVisualStyleBackColor = true;
 			this.m_btnSave.Click += new System.EventHandler(this.m_btnSave_Click);
 			// 
-			// m_lblTrackOf
-			// 
-			this.m_lblTrackOf.AutoSize = true;
-			this.m_lblTrackOf.Location = new System.Drawing.Point(230, 139);
-			this.m_lblTrackOf.Name = "m_lblTrackOf";
-			this.m_lblTrackOf.Size = new System.Drawing.Size(12, 13);
-			this.m_lblTrackOf.TabIndex = 14;
-			this.m_lblTrackOf.Text = "/";
-			// 
-			// m_txtTrackCount
-			// 
-			this.m_txtTrackCount.Location = new System.Drawing.Point(246, 136);
-			this.m_txtTrackCount.Name = "m_txtTrackCount";
-			this.m_txtTrackCount.Size = new System.Drawing.Size(32, 20);
-			this.m_txtTrackCount.TabIndex = 15;
-			// 
-			// m_txtFileName
-			// 
-			this.m_txtFileName.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.m_txtFileName.Location = new System.Drawing.Point(77, 6);
-			this.m_txtFileName.Name = "m_txtFileName";
-			this.m_txtFileName.ReadOnly = true;
-			this.m_txtFileName.Size = new System.Drawing.Size(534, 20);
-			this.m_txtFileName.TabIndex = 1;
-			// 
-			// m_cbxGenre
-			// 
-			this.m_cbxGenre.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.m_cbxGenre.FormattingEnabled = true;
-			this.m_cbxGenre.Location = new System.Drawing.Point(339, 135);
-			this.m_cbxGenre.Name = "m_cbxGenre";
-			this.m_cbxGenre.Size = new System.Drawing.Size(272, 21);
-			this.m_cbxGenre.TabIndex = 17;
-			// 
-			// m_txtTitle
-			// 
-			this.m_txtTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.m_txtTitle.Location = new System.Drawing.Point(77, 32);
-			this.m_txtTitle.Name = "m_txtTitle";
-			this.m_txtTitle.Size = new System.Drawing.Size(534, 20);
-			this.m_txtTitle.TabIndex = 3;
-			// 
-			// m_lblGenre
-			// 
-			this.m_lblGenre.AutoSize = true;
-			this.m_lblGenre.Location = new System.Drawing.Point(294, 139);
-			this.m_lblGenre.Name = "m_lblGenre";
-			this.m_lblGenre.Size = new System.Drawing.Size(39, 13);
-			this.m_lblGenre.TabIndex = 16;
-			this.m_lblGenre.Text = "Genre:";
-			// 
-			// m_txtArtist
-			// 
-			this.m_txtArtist.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.m_txtArtist.Location = new System.Drawing.Point(77, 58);
-			this.m_txtArtist.Name = "m_txtArtist";
-			this.m_txtArtist.Size = new System.Drawing.Size(534, 20);
-			this.m_txtArtist.TabIndex = 5;
-			// 
-			// m_lblTrack
-			// 
-			this.m_lblTrack.AutoSize = true;
-			this.m_lblTrack.Location = new System.Drawing.Point(151, 139);
-			this.m_lblTrack.Name = "m_lblTrack";
-			this.m_lblTrack.Size = new System.Drawing.Size(38, 13);
-			this.m_lblTrack.TabIndex = 12;
-			this.m_lblTrack.Text = "Track:";
-			// 
-			// m_txtAlbum
-			// 
-			this.m_txtAlbum.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.m_txtAlbum.Location = new System.Drawing.Point(77, 84);
-			this.m_txtAlbum.Name = "m_txtAlbum";
-			this.m_txtAlbum.Size = new System.Drawing.Size(534, 20);
-			this.m_txtAlbum.TabIndex = 7;
-			// 
-			// m_lblComments
-			// 
-			this.m_lblComments.AutoSize = true;
-			this.m_lblComments.Location = new System.Drawing.Point(12, 165);
-			this.m_lblComments.Name = "m_lblComments";
-			this.m_lblComments.Size = new System.Drawing.Size(59, 13);
-			this.m_lblComments.TabIndex = 18;
-			this.m_lblComments.Text = "Comments:";
-			// 
-			// m_txtAlbumArtist
-			// 
-			this.m_txtAlbumArtist.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.m_txtAlbumArtist.Location = new System.Drawing.Point(77, 110);
-			this.m_txtAlbumArtist.Name = "m_txtAlbumArtist";
-			this.m_txtAlbumArtist.Size = new System.Drawing.Size(534, 20);
-			this.m_txtAlbumArtist.TabIndex = 9;
-			// 
-			// m_lblYear
-			// 
-			this.m_lblYear.AutoSize = true;
-			this.m_lblYear.Location = new System.Drawing.Point(39, 139);
-			this.m_lblYear.Name = "m_lblYear";
-			this.m_lblYear.Size = new System.Drawing.Size(32, 13);
-			this.m_lblYear.TabIndex = 10;
-			this.m_lblYear.Text = "Year:";
-			// 
-			// m_txtYear
-			// 
-			this.m_txtYear.Location = new System.Drawing.Point(77, 136);
-			this.m_txtYear.Name = "m_txtYear";
-			this.m_txtYear.Size = new System.Drawing.Size(64, 20);
-			this.m_txtYear.TabIndex = 11;
-			// 
-			// m_lblAlbumArtist
-			// 
-			this.m_lblAlbumArtist.AutoSize = true;
-			this.m_lblAlbumArtist.Location = new System.Drawing.Point(6, 113);
-			this.m_lblAlbumArtist.Name = "m_lblAlbumArtist";
-			this.m_lblAlbumArtist.Size = new System.Drawing.Size(65, 13);
-			this.m_lblAlbumArtist.TabIndex = 8;
-			this.m_lblAlbumArtist.Text = "Album Artist:";
-			// 
 			// m_txtComments
 			// 
 			this.m_txtComments.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
 						| System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
-			this.m_txtComments.Location = new System.Drawing.Point(77, 162);
+			this.m_txtComments.Location = new System.Drawing.Point(75, 187);
 			this.m_txtComments.Multiline = true;
 			this.m_txtComments.Name = "m_txtComments";
 			this.m_txtComments.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
 			this.m_txtComments.Size = new System.Drawing.Size(534, 133);
 			this.m_txtComments.TabIndex = 19;
 			// 
-			// m_lblAlbum
+			// m_lblTrackOf
 			// 
-			this.m_lblAlbum.AutoSize = true;
-			this.m_lblAlbum.Location = new System.Drawing.Point(32, 87);
-			this.m_lblAlbum.Name = "m_lblAlbum";
-			this.m_lblAlbum.Size = new System.Drawing.Size(39, 13);
-			this.m_lblAlbum.TabIndex = 6;
-			this.m_lblAlbum.Text = "Album:";
+			this.m_lblTrackOf.AutoSize = true;
+			this.m_lblTrackOf.Location = new System.Drawing.Point(228, 164);
+			this.m_lblTrackOf.Name = "m_lblTrackOf";
+			this.m_lblTrackOf.Size = new System.Drawing.Size(12, 13);
+			this.m_lblTrackOf.TabIndex = 14;
+			this.m_lblTrackOf.Text = "/";
 			// 
-			// m_txtTrack
+			// m_lblTitle
 			// 
-			this.m_txtTrack.Location = new System.Drawing.Point(195, 136);
-			this.m_txtTrack.Name = "m_txtTrack";
-			this.m_txtTrack.Size = new System.Drawing.Size(32, 20);
-			this.m_txtTrack.TabIndex = 13;
+			this.m_lblTitle.AutoSize = true;
+			this.m_lblTitle.Location = new System.Drawing.Point(39, 34);
+			this.m_lblTitle.Name = "m_lblTitle";
+			this.m_lblTitle.Size = new System.Drawing.Size(30, 13);
+			this.m_lblTitle.TabIndex = 2;
+			this.m_lblTitle.Text = "Title:";
 			// 
-			// m_lblArtist
+			// m_txtTrackCount
 			// 
-			this.m_lblArtist.AutoSize = true;
-			this.m_lblArtist.Location = new System.Drawing.Point(38, 61);
-			this.m_lblArtist.Name = "m_lblArtist";
-			this.m_lblArtist.Size = new System.Drawing.Size(33, 13);
-			this.m_lblArtist.TabIndex = 4;
-			this.m_lblArtist.Text = "Artist:";
+			this.m_txtTrackCount.Location = new System.Drawing.Point(244, 161);
+			this.m_txtTrackCount.Name = "m_txtTrackCount";
+			this.m_txtTrackCount.Size = new System.Drawing.Size(32, 20);
+			this.m_txtTrackCount.TabIndex = 15;
 			// 
 			// m_lblFilename
 			// 
 			this.m_lblFilename.AutoSize = true;
-			this.m_lblFilename.Location = new System.Drawing.Point(19, 9);
+			this.m_lblFilename.Location = new System.Drawing.Point(17, 8);
 			this.m_lblFilename.Name = "m_lblFilename";
 			this.m_lblFilename.Size = new System.Drawing.Size(52, 13);
 			this.m_lblFilename.TabIndex = 0;
 			this.m_lblFilename.Text = "Filename:";
 			// 
-			// m_lblTitle
+			// m_txtFileName
 			// 
-			this.m_lblTitle.AutoSize = true;
-			this.m_lblTitle.Location = new System.Drawing.Point(41, 35);
-			this.m_lblTitle.Name = "m_lblTitle";
-			this.m_lblTitle.Size = new System.Drawing.Size(30, 13);
-			this.m_lblTitle.TabIndex = 2;
-			this.m_lblTitle.Text = "Title:";
+			this.m_txtFileName.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_txtFileName.Location = new System.Drawing.Point(75, 5);
+			this.m_txtFileName.Name = "m_txtFileName";
+			this.m_txtFileName.ReadOnly = true;
+			this.m_txtFileName.Size = new System.Drawing.Size(534, 20);
+			this.m_txtFileName.TabIndex = 1;
+			// 
+			// m_lblArtist
+			// 
+			this.m_lblArtist.AutoSize = true;
+			this.m_lblArtist.Location = new System.Drawing.Point(36, 60);
+			this.m_lblArtist.Name = "m_lblArtist";
+			this.m_lblArtist.Size = new System.Drawing.Size(33, 13);
+			this.m_lblArtist.TabIndex = 4;
+			this.m_lblArtist.Text = "Artist:";
+			// 
+			// m_cbxGenre
+			// 
+			this.m_cbxGenre.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_cbxGenre.FormattingEnabled = true;
+			this.m_cbxGenre.Location = new System.Drawing.Point(337, 160);
+			this.m_cbxGenre.Name = "m_cbxGenre";
+			this.m_cbxGenre.Size = new System.Drawing.Size(272, 21);
+			this.m_cbxGenre.TabIndex = 17;
+			// 
+			// m_txtTrack
+			// 
+			this.m_txtTrack.Location = new System.Drawing.Point(193, 161);
+			this.m_txtTrack.Name = "m_txtTrack";
+			this.m_txtTrack.Size = new System.Drawing.Size(32, 20);
+			this.m_txtTrack.TabIndex = 13;
+			// 
+			// m_txtTitle
+			// 
+			this.m_txtTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_txtTitle.Location = new System.Drawing.Point(75, 31);
+			this.m_txtTitle.Name = "m_txtTitle";
+			this.m_txtTitle.Size = new System.Drawing.Size(534, 20);
+			this.m_txtTitle.TabIndex = 3;
+			// 
+			// m_lblAlbum
+			// 
+			this.m_lblAlbum.AutoSize = true;
+			this.m_lblAlbum.Location = new System.Drawing.Point(30, 86);
+			this.m_lblAlbum.Name = "m_lblAlbum";
+			this.m_lblAlbum.Size = new System.Drawing.Size(39, 13);
+			this.m_lblAlbum.TabIndex = 6;
+			this.m_lblAlbum.Text = "Album:";
+			// 
+			// m_lblGenre
+			// 
+			this.m_lblGenre.AutoSize = true;
+			this.m_lblGenre.Location = new System.Drawing.Point(292, 164);
+			this.m_lblGenre.Name = "m_lblGenre";
+			this.m_lblGenre.Size = new System.Drawing.Size(39, 13);
+			this.m_lblGenre.TabIndex = 16;
+			this.m_lblGenre.Text = "Genre:";
+			// 
+			// m_lblAlbumArtist
+			// 
+			this.m_lblAlbumArtist.AutoSize = true;
+			this.m_lblAlbumArtist.Location = new System.Drawing.Point(4, 112);
+			this.m_lblAlbumArtist.Name = "m_lblAlbumArtist";
+			this.m_lblAlbumArtist.Size = new System.Drawing.Size(65, 13);
+			this.m_lblAlbumArtist.TabIndex = 8;
+			this.m_lblAlbumArtist.Text = "Album Artist:";
+			// 
+			// m_txtArtist
+			// 
+			this.m_txtArtist.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_txtArtist.Location = new System.Drawing.Point(75, 57);
+			this.m_txtArtist.Name = "m_txtArtist";
+			this.m_txtArtist.Size = new System.Drawing.Size(534, 20);
+			this.m_txtArtist.TabIndex = 5;
+			// 
+			// m_txtYear
+			// 
+			this.m_txtYear.Location = new System.Drawing.Point(75, 161);
+			this.m_txtYear.Name = "m_txtYear";
+			this.m_txtYear.Size = new System.Drawing.Size(64, 20);
+			this.m_txtYear.TabIndex = 11;
+			// 
+			// m_lblTrack
+			// 
+			this.m_lblTrack.AutoSize = true;
+			this.m_lblTrack.Location = new System.Drawing.Point(149, 164);
+			this.m_lblTrack.Name = "m_lblTrack";
+			this.m_lblTrack.Size = new System.Drawing.Size(38, 13);
+			this.m_lblTrack.TabIndex = 12;
+			this.m_lblTrack.Text = "Track:";
+			// 
+			// m_lblYear
+			// 
+			this.m_lblYear.AutoSize = true;
+			this.m_lblYear.Location = new System.Drawing.Point(37, 164);
+			this.m_lblYear.Name = "m_lblYear";
+			this.m_lblYear.Size = new System.Drawing.Size(32, 13);
+			this.m_lblYear.TabIndex = 10;
+			this.m_lblYear.Text = "Year:";
+			// 
+			// m_txtAlbum
+			// 
+			this.m_txtAlbum.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_txtAlbum.Location = new System.Drawing.Point(75, 83);
+			this.m_txtAlbum.Name = "m_txtAlbum";
+			this.m_txtAlbum.Size = new System.Drawing.Size(534, 20);
+			this.m_txtAlbum.TabIndex = 7;
+			// 
+			// m_txtAlbumArtist
+			// 
+			this.m_txtAlbumArtist.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_txtAlbumArtist.Location = new System.Drawing.Point(75, 109);
+			this.m_txtAlbumArtist.Name = "m_txtAlbumArtist";
+			this.m_txtAlbumArtist.Size = new System.Drawing.Size(534, 20);
+			this.m_txtAlbumArtist.TabIndex = 9;
+			// 
+			// m_lblComments
+			// 
+			this.m_lblComments.AutoSize = true;
+			this.m_lblComments.Location = new System.Drawing.Point(10, 190);
+			this.m_lblComments.Name = "m_lblComments";
+			this.m_lblComments.Size = new System.Drawing.Size(59, 13);
+			this.m_lblComments.TabIndex = 18;
+			this.m_lblComments.Text = "Comments:";
 			// 
 			// m_tbpAlbumArt
 			// 
@@ -331,7 +364,7 @@ namespace MP3Player
 			this.m_tbpAlbumArt.Location = new System.Drawing.Point(4, 22);
 			this.m_tbpAlbumArt.Name = "m_tbpAlbumArt";
 			this.m_tbpAlbumArt.Padding = new System.Windows.Forms.Padding(3);
-			this.m_tbpAlbumArt.Size = new System.Drawing.Size(617, 302);
+			this.m_tbpAlbumArt.Size = new System.Drawing.Size(617, 328);
 			this.m_tbpAlbumArt.TabIndex = 1;
 			this.m_tbpAlbumArt.Text = "Album Art";
 			this.m_tbpAlbumArt.UseVisualStyleBackColor = true;
@@ -377,7 +410,7 @@ namespace MP3Player
 			this.m_tbpAdvanced.Controls.Add(this.m_lblCodec);
 			this.m_tbpAdvanced.Location = new System.Drawing.Point(4, 22);
 			this.m_tbpAdvanced.Name = "m_tbpAdvanced";
-			this.m_tbpAdvanced.Size = new System.Drawing.Size(617, 302);
+			this.m_tbpAdvanced.Size = new System.Drawing.Size(617, 328);
 			this.m_tbpAdvanced.TabIndex = 2;
 			this.m_tbpAdvanced.Text = "Advanced Information";
 			this.m_tbpAdvanced.UseVisualStyleBackColor = true;
@@ -651,10 +684,10 @@ namespace MP3Player
 			// 
 			// FrmMetadata
 			// 
-			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.CancelButton = this.m_btnClose;
-			this.ClientSize = new System.Drawing.Size(632, 334);
+			this.ClientSize = new System.Drawing.Size(632, 360);
 			this.Controls.Add(this.m_btnRefresh);
 			this.Controls.Add(this.m_btnClose);
 			this.Controls.Add(this.m_btnPrevious);
@@ -663,9 +696,11 @@ namespace MP3Player
 			this.MinimumSize = new System.Drawing.Size(497, 312);
 			this.Name = "FrmMetadata";
 			this.Text = "Track Metadata";
+			this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.FrmMetadata_FormClosing);
 			this.m_tabsMain.ResumeLayout(false);
 			this.m_tbpBasic.ResumeLayout(false);
-			this.m_tbpBasic.PerformLayout();
+			this.m_pnlBasic.ResumeLayout(false);
+			this.m_pnlBasic.PerformLayout();
 			this.m_tbpAlbumArt.ResumeLayout(false);
 			((System.ComponentModel.ISupportInitialize)(this.m_pbAlbumArt)).EndInit();
 			this.m_tbpAdvanced.ResumeLayout(false);
@@ -731,6 +766,9 @@ namespace MP3Player
 		private System.Windows.Forms.Button m_btnRename;
 		private System.Windows.Forms.TextBox m_txtRename;
 		private System.Windows.Forms.Label m_lblRename;
+		private PnlNoFlicker m_pnlBasic;
+		private System.Windows.Forms.Label m_lblPerformer;
+		private System.Windows.Forms.TextBox m_txtPerformer;
 
 	}
 }

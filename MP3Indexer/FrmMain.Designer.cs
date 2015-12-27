@@ -64,12 +64,12 @@ namespace MP3Player
 			this.m_pnlLower = new System.Windows.Forms.Panel();
 			this.m_pnlUpper = new System.Windows.Forms.Panel();
 			this.m_pnlPlayers = new System.Windows.Forms.Panel();
-			this.m_pnlPlayer1 = new MP3Player.PnlPlayer();
 			this.m_lblPlaylistDetails = new System.Windows.Forms.Label();
 			this.m_btnMetadata = new System.Windows.Forms.Button();
 			this.m_btnCompact = new System.Windows.Forms.Button();
 			this.m_chkGenre = new System.Windows.Forms.CheckBox();
 			this.m_chkYear = new System.Windows.Forms.CheckBox();
+			this.m_pnlPlayer1 = new MP3Player.PnlPlayer();
 			this.m_pnlTracks.SuspendLayout();
 			this.m_pnlPlaylist.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this.m_pbAlbumArt)).BeginInit();
@@ -105,7 +105,7 @@ namespace MP3Player
 			this.m_lvLibrary.HideSelection = false;
 			this.m_lvLibrary.Location = new System.Drawing.Point(0, 0);
 			this.m_lvLibrary.Name = "m_lvLibrary";
-			this.m_lvLibrary.Size = new System.Drawing.Size(1252, 302);
+			this.m_lvLibrary.Size = new System.Drawing.Size(1230, 302);
 			this.m_lvLibrary.TabIndex = 0;
 			this.m_lvLibrary.UseCompatibleStateImageBehavior = false;
 			this.m_lvLibrary.View = System.Windows.Forms.View.Details;
@@ -219,7 +219,7 @@ namespace MP3Player
 			this.m_pnlTracks.Controls.Add(this.m_pnlPlaylist);
 			this.m_pnlTracks.Location = new System.Drawing.Point(12, 0);
 			this.m_pnlTracks.Name = "m_pnlTracks";
-			this.m_pnlTracks.Size = new System.Drawing.Size(1252, 510);
+			this.m_pnlTracks.Size = new System.Drawing.Size(1230, 510);
 			this.m_pnlTracks.TabIndex = 5;
 			// 
 			// m_splTracks
@@ -227,7 +227,7 @@ namespace MP3Player
 			this.m_splTracks.Dock = System.Windows.Forms.DockStyle.Bottom;
 			this.m_splTracks.Location = new System.Drawing.Point(0, 302);
 			this.m_splTracks.Name = "m_splTracks";
-			this.m_splTracks.Size = new System.Drawing.Size(1252, 8);
+			this.m_splTracks.Size = new System.Drawing.Size(1230, 8);
 			this.m_splTracks.TabIndex = 2;
 			this.m_splTracks.TabStop = false;
 			// 
@@ -239,7 +239,7 @@ namespace MP3Player
 			this.m_pnlPlaylist.Dock = System.Windows.Forms.DockStyle.Bottom;
 			this.m_pnlPlaylist.Location = new System.Drawing.Point(0, 310);
 			this.m_pnlPlaylist.Name = "m_pnlPlaylist";
-			this.m_pnlPlaylist.Size = new System.Drawing.Size(1252, 200);
+			this.m_pnlPlaylist.Size = new System.Drawing.Size(1230, 200);
 			this.m_pnlPlaylist.TabIndex = 0;
 			// 
 			// m_lvPlaylist
@@ -260,7 +260,7 @@ namespace MP3Player
 			this.m_lvPlaylist.HideSelection = false;
 			this.m_lvPlaylist.Location = new System.Drawing.Point(0, 0);
 			this.m_lvPlaylist.Name = "m_lvPlaylist";
-			this.m_lvPlaylist.Size = new System.Drawing.Size(1048, 200);
+			this.m_lvPlaylist.Size = new System.Drawing.Size(1026, 200);
 			this.m_lvPlaylist.TabIndex = 0;
 			this.m_lvPlaylist.UseCompatibleStateImageBehavior = false;
 			this.m_lvPlaylist.View = System.Windows.Forms.View.Details;
@@ -322,7 +322,7 @@ namespace MP3Player
 			// m_splPlaylist
 			// 
 			this.m_splPlaylist.Dock = System.Windows.Forms.DockStyle.Right;
-			this.m_splPlaylist.Location = new System.Drawing.Point(1048, 0);
+			this.m_splPlaylist.Location = new System.Drawing.Point(1026, 0);
 			this.m_splPlaylist.Name = "m_splPlaylist";
 			this.m_splPlaylist.Size = new System.Drawing.Size(4, 200);
 			this.m_splPlaylist.TabIndex = 8;
@@ -331,7 +331,7 @@ namespace MP3Player
 			// m_pbAlbumArt
 			// 
 			this.m_pbAlbumArt.Dock = System.Windows.Forms.DockStyle.Right;
-			this.m_pbAlbumArt.Location = new System.Drawing.Point(1052, 0);
+			this.m_pbAlbumArt.Location = new System.Drawing.Point(1030, 0);
 			this.m_pbAlbumArt.Name = "m_pbAlbumArt";
 			this.m_pbAlbumArt.Size = new System.Drawing.Size(200, 200);
 			this.m_pbAlbumArt.TabIndex = 7;
@@ -346,6 +346,7 @@ namespace MP3Player
 			this.m_lblResultsInfo.Name = "m_lblResultsInfo";
 			this.m_lblResultsInfo.Size = new System.Drawing.Size(0, 13);
 			this.m_lblResultsInfo.TabIndex = 10;
+			this.m_lblResultsInfo.Click += new System.EventHandler(this.m_lblResultsInfo_Click);
 			// 
 			// m_pnlMain
 			// 
@@ -354,7 +355,7 @@ namespace MP3Player
 			this.m_pnlMain.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.m_pnlMain.Location = new System.Drawing.Point(0, 0);
 			this.m_pnlMain.Name = "m_pnlMain";
-			this.m_pnlMain.Size = new System.Drawing.Size(1276, 679);
+			this.m_pnlMain.Size = new System.Drawing.Size(1254, 679);
 			this.m_pnlMain.TabIndex = 0;
 			// 
 			// m_pnlLower
@@ -363,7 +364,7 @@ namespace MP3Player
 			this.m_pnlLower.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.m_pnlLower.Location = new System.Drawing.Point(0, 160);
 			this.m_pnlLower.Name = "m_pnlLower";
-			this.m_pnlLower.Size = new System.Drawing.Size(1276, 519);
+			this.m_pnlLower.Size = new System.Drawing.Size(1254, 519);
 			this.m_pnlLower.TabIndex = 1;
 			// 
 			// m_pnlUpper
@@ -384,7 +385,7 @@ namespace MP3Player
 			this.m_pnlUpper.Dock = System.Windows.Forms.DockStyle.Top;
 			this.m_pnlUpper.Location = new System.Drawing.Point(0, 0);
 			this.m_pnlUpper.Name = "m_pnlUpper";
-			this.m_pnlUpper.Size = new System.Drawing.Size(1276, 160);
+			this.m_pnlUpper.Size = new System.Drawing.Size(1254, 160);
 			this.m_pnlUpper.TabIndex = 0;
 			// 
 			// m_pnlPlayers
@@ -395,19 +396,8 @@ namespace MP3Player
 			this.m_pnlPlayers.Controls.Add(this.m_pnlPlayer1);
 			this.m_pnlPlayers.Location = new System.Drawing.Point(318, 8);
 			this.m_pnlPlayers.Name = "m_pnlPlayers";
-			this.m_pnlPlayers.Size = new System.Drawing.Size(946, 145);
+			this.m_pnlPlayers.Size = new System.Drawing.Size(924, 145);
 			this.m_pnlPlayers.TabIndex = 3;
-			// 
-			// m_pnlPlayer1
-			// 
-			this.m_pnlPlayer1.Current = null;
-			this.m_pnlPlayer1.Dock = System.Windows.Forms.DockStyle.Top;
-			this.m_pnlPlayer1.Location = new System.Drawing.Point(0, 0);
-			this.m_pnlPlayer1.MainForm = null;
-			this.m_pnlPlayer1.Muted = false;
-			this.m_pnlPlayer1.Name = "m_pnlPlayer1";
-			this.m_pnlPlayer1.Size = new System.Drawing.Size(946, 145);
-			this.m_pnlPlayer1.TabIndex = 12;
 			// 
 			// m_lblPlaylistDetails
 			// 
@@ -459,11 +449,26 @@ namespace MP3Player
 			this.m_chkYear.UseVisualStyleBackColor = true;
 			this.m_chkYear.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.m_txtSearch_KeyPress);
 			// 
+			// m_pnlPlayer1
+			// 
+			this.m_pnlPlayer1.AllowDrop = true;
+			this.m_pnlPlayer1.AutoSize = true;
+			this.m_pnlPlayer1.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+			this.m_pnlPlayer1.Current = null;
+			this.m_pnlPlayer1.Dock = System.Windows.Forms.DockStyle.Fill;
+			this.m_pnlPlayer1.Location = new System.Drawing.Point(0, 0);
+			this.m_pnlPlayer1.MainForm = null;
+			this.m_pnlPlayer1.Muted = false;
+			this.m_pnlPlayer1.Name = "m_pnlPlayer1";
+			this.m_pnlPlayer1.Size = new System.Drawing.Size(924, 145);
+			this.m_pnlPlayer1.TabIndex = 12;
+			this.m_pnlPlayer1.Volume = 1000;
+			// 
 			// FrmMain
 			// 
-			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-			this.ClientSize = new System.Drawing.Size(1276, 679);
+			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+			this.ClientSize = new System.Drawing.Size(1254, 679);
 			this.Controls.Add(this.m_pnlMain);
 			this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
 			this.Name = "FrmMain";
@@ -478,6 +483,7 @@ namespace MP3Player
 			this.m_pnlUpper.ResumeLayout(false);
 			this.m_pnlUpper.PerformLayout();
 			this.m_pnlPlayers.ResumeLayout(false);
+			this.m_pnlPlayers.PerformLayout();
 			this.ResumeLayout(false);
 
 		}

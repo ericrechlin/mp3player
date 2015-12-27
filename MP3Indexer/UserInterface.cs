@@ -234,6 +234,61 @@ namespace MP3Player
 		}
 	}
 
+	public static class WindowsShell
+	{
+		public static int MOD_ALT = 0x1;
+		public static int MOD_CONTROL = 0x2;
+		public static int MOD_SHIFT = 0x4;
+		public static int MOD_WIN = 0x8;
+		public static int WM_HOTKEY = 0x312;
+		//public static int WM_DWMSENDICONICTHUMBNAIL = 0x323;
+		public const int HWND_BROADCAST = 0xffff;
+		public static readonly int WM_SHOWME = RegisterWindowMessage("WM_SHOWME");
+
+		[DllImport("user32.dll")]
+		private static extern bool RegisterHotKey(IntPtr hWnd, int id, int fsModifiers, int vlc);
+
+		[DllImport("user32.dll")]
+		private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+
+		[DllImport("user32.dll")]
+		public static extern bool PostMessage(IntPtr hwnd, int msg, IntPtr wparam, IntPtr lparam);
+
+		[DllImport("user32.dll")]
+		public static extern int RegisterWindowMessage(string message);
+
+		private static int keyId;
+		public static void RegisterHotKey(Form f, Keys key)
+		{
+			int modifiers = 0;
+
+			if ((key & Keys.Alt) == Keys.Alt)
+				modifiers = modifiers | WindowsShell.MOD_ALT;
+
+			if ((key & Keys.Control) == Keys.Control)
+				modifiers = modifiers | WindowsShell.MOD_CONTROL;
+
+			if ((key & Keys.Shift) == Keys.Shift)
+				modifiers = modifiers | WindowsShell.MOD_SHIFT;
+
+			Keys k = key & ~Keys.Control & ~Keys.Shift & ~Keys.Alt;
+			keyId = f.GetHashCode(); // this should be a key unique ID, modify this if you want more than one hotkey
+			RegisterHotKey((IntPtr)f.Handle, keyId, (int)modifiers, (int)k);
+		}
+
+		public static void UnregisterHotKey(Form f)
+		{
+			try
+			{
+				UnregisterHotKey(f.Handle, keyId); // modify this if you want more than one hotkey
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show(ex.ToString());
+			}
+		}
+	}
+
 	public static class FileSystem
 	{
 		[StructLayout(LayoutKind.Sequential, CharSet=CharSet.Auto, Pack=1)]

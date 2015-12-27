@@ -46,6 +46,7 @@ namespace MP3Player
 			this.m_btnReloadLibrary = new System.Windows.Forms.Button();
 			this.m_gbxResetPlayCounts = new System.Windows.Forms.GroupBox();
 			this.m_btnResetPlayCounts = new System.Windows.Forms.Button();
+			this.m_pbProgress = new System.Windows.Forms.ProgressBar();
 			this.m_grpAdd.SuspendLayout();
 			this.m_grpRemove.SuspendLayout();
 			this.m_grpRefresh.SuspendLayout();
@@ -75,12 +76,12 @@ namespace MP3Player
 			// m_lblDragAndDrop
 			// 
 			this.m_lblDragAndDrop.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
-			this.m_lblDragAndDrop.AutoSize = true;
-			this.m_lblDragAndDrop.Location = new System.Drawing.Point(90, 350);
+			this.m_lblDragAndDrop.Location = new System.Drawing.Point(15, 336);
 			this.m_lblDragAndDrop.Name = "m_lblDragAndDrop";
-			this.m_lblDragAndDrop.Size = new System.Drawing.Size(239, 13);
+			this.m_lblDragAndDrop.Size = new System.Drawing.Size(393, 19);
 			this.m_lblDragAndDrop.TabIndex = 4;
 			this.m_lblDragAndDrop.Text = "Drag and drop files here to add them to the library";
+			this.m_lblDragAndDrop.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 			this.m_lblDragAndDrop.Click += new System.EventHandler(this.m_lblDragAndDrop_Click);
 			// 
 			// m_btnDeleteAll
@@ -256,12 +257,20 @@ namespace MP3Player
 			this.m_btnResetPlayCounts.UseVisualStyleBackColor = true;
 			this.m_btnResetPlayCounts.Click += new System.EventHandler(this.m_btnResetPlayCounts_Click);
 			// 
+			// m_pbProgress
+			// 
+			this.m_pbProgress.Location = new System.Drawing.Point(15, 362);
+			this.m_pbProgress.Name = "m_pbProgress";
+			this.m_pbProgress.Size = new System.Drawing.Size(393, 23);
+			this.m_pbProgress.TabIndex = 5;
+			// 
 			// FrmLibraryMaint
 			// 
 			this.AllowDrop = true;
-			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.ClientSize = new System.Drawing.Size(420, 393);
+			this.Controls.Add(this.m_pbProgress);
 			this.Controls.Add(this.m_gbxResetPlayCounts);
 			this.Controls.Add(this.m_grpRefresh);
 			this.Controls.Add(this.m_grpRemove);
@@ -280,7 +289,6 @@ namespace MP3Player
 			this.m_grpRefresh.ResumeLayout(false);
 			this.m_gbxResetPlayCounts.ResumeLayout(false);
 			this.ResumeLayout(false);
-			this.PerformLayout();
 
 		}
 
@@ -304,5 +312,6 @@ namespace MP3Player
 		private System.Windows.Forms.Button m_btnResetPlayCounts;
 		private System.Windows.Forms.Button m_btnRefreshHighlighted;
 		private System.Windows.Forms.Button m_btnRefreshLibrary;
+		private System.Windows.Forms.ProgressBar m_pbProgress;
 	}
 }

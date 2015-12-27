@@ -22,6 +22,7 @@ namespace MP3Player
 			InitializeComponent();
 
 			this.Icon = FrmMain.ApplicationIcon;
+			this.Size = MediaUtil.Settings.DefaultMetadataSize;
 
 			LoadDefaultGenres();
 		}
@@ -49,6 +50,7 @@ namespace MP3Player
 			m_txtArtist.Text = m_trackInfo.Artist;
 			m_txtAlbum.Text = m_trackInfo.Album;
 			m_txtAlbumArtist.Text = m_trackInfo.AlbumArtist;
+			m_txtPerformer.Text = m_trackInfo.Performer;
 			m_txtYear.Text = Convert.ToString(m_trackInfo.Year);
 			m_txtTrack.Text = Convert.ToString(m_trackInfo.TrackNo);
 			m_txtTrackCount.Text = Convert.ToString(m_trackInfo.TrackCount);
@@ -85,17 +87,20 @@ namespace MP3Player
 			m_pbAlbumArt_SizeChanged(null, null);
 		}
 
-		/// <summary>
-		/// Prevent the comments textbox from flickering when resizing
-		/// </summary>
-		protected override CreateParams CreateParams
+		private class PnlNoFlicker : Panel
 		{
-			get
+			/// <summary>
+			/// Prevent the comments textbox from flickering when resizing
+			/// </summary>
+			protected override CreateParams CreateParams
 			{
-				const int WS_EX_COMPOSITED = 0x02000000;
-				CreateParams cp = base.CreateParams;
-				cp.ExStyle |= WS_EX_COMPOSITED;
-				return cp;
+				get
+				{
+					const int WS_EX_COMPOSITED = 0x02000000;
+					CreateParams cp = base.CreateParams;
+					cp.ExStyle |= WS_EX_COMPOSITED;
+					return cp;
+				}
 			}
 		}
 
@@ -350,6 +355,7 @@ namespace MP3Player
 				m_trackInfo.Artist = m_txtArtist.Text;
 				m_trackInfo.Album = m_txtAlbum.Text;
 				m_trackInfo.AlbumArtist = m_txtAlbumArtist.Text;
+				m_trackInfo.Performer = m_txtPerformer.Text;
 				m_trackInfo.Genre = m_cbxGenre.Text;
 				m_trackInfo.Comments = m_txtComments.Text;
 				//m_trackInfo.AlbumArt = m_imgCurrent;
@@ -504,6 +510,19 @@ namespace MP3Player
 			catch (Exception ex)
 			{
 				MessageBox.Show(ex.Message, "Error Renaming File", MessageBoxButtons.OK, MessageBoxIcon.Error);
+			}
+		}
+
+		/// <summary>
+		/// Remember the last window size when closing if not maximized.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void FrmMetadata_FormClosing(object sender, FormClosingEventArgs e)
+		{
+			if (this.WindowState != FormWindowState.Maximized)
+			{
+				MediaUtil.Settings.DefaultMetadataSize = this.Size;
 			}
 		}
 

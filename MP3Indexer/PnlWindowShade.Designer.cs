@@ -50,6 +50,7 @@ namespace MP3Player
 			// m_pnlMenu
 			// 
 			this.m_pnlMenu.BackgroundImage = global::MP3Player.Properties.Resources.left;
+			this.m_pnlMenu.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.m_pnlMenu.Location = new System.Drawing.Point(0, 0);
 			this.m_pnlMenu.Name = "m_pnlMenu";
 			this.m_pnlMenu.Size = new System.Drawing.Size(19, 18);
@@ -62,6 +63,7 @@ namespace MP3Player
 			// 
 			this.m_pnlResizer.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.m_pnlResizer.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("m_pnlResizer.BackgroundImage")));
+			this.m_pnlResizer.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.m_pnlResizer.Location = new System.Drawing.Point(431, 0);
 			this.m_pnlResizer.Name = "m_pnlResizer";
 			this.m_pnlResizer.Size = new System.Drawing.Size(5, 18);
@@ -76,6 +78,7 @@ namespace MP3Player
 			// 
 			this.m_pnlExit.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.m_pnlExit.BackgroundImage = global::MP3Player.Properties.Resources.exit;
+			this.m_pnlExit.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.m_pnlExit.Location = new System.Drawing.Point(412, 0);
 			this.m_pnlExit.Name = "m_pnlExit";
 			this.m_pnlExit.Size = new System.Drawing.Size(19, 18);
@@ -88,6 +91,7 @@ namespace MP3Player
 			// 
 			this.m_pnlRestore.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.m_pnlRestore.BackgroundImage = global::MP3Player.Properties.Resources.restore;
+			this.m_pnlRestore.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.m_pnlRestore.Location = new System.Drawing.Point(393, 0);
 			this.m_pnlRestore.Name = "m_pnlRestore";
 			this.m_pnlRestore.Size = new System.Drawing.Size(19, 18);
@@ -100,6 +104,7 @@ namespace MP3Player
 			// 
 			this.m_pnlMaximize.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.m_pnlMaximize.BackgroundImage = global::MP3Player.Properties.Resources.maximize;
+			this.m_pnlMaximize.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.m_pnlMaximize.Location = new System.Drawing.Point(374, 0);
 			this.m_pnlMaximize.Name = "m_pnlMaximize";
 			this.m_pnlMaximize.Size = new System.Drawing.Size(19, 18);
@@ -112,6 +117,7 @@ namespace MP3Player
 			// 
 			this.m_pnlMinimize.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.m_pnlMinimize.BackgroundImage = global::MP3Player.Properties.Resources.minimize;
+			this.m_pnlMinimize.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.m_pnlMinimize.Location = new System.Drawing.Point(355, 0);
 			this.m_pnlMinimize.Name = "m_pnlMinimize";
 			this.m_pnlMinimize.Size = new System.Drawing.Size(19, 18);
@@ -156,6 +162,7 @@ namespace MP3Player
 			// m_pnlPrevious
 			// 
 			this.m_pnlPrevious.BackgroundImage = global::MP3Player.Properties.Resources.previous;
+			this.m_pnlPrevious.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.m_pnlPrevious.Location = new System.Drawing.Point(36, 0);
 			this.m_pnlPrevious.Name = "m_pnlPrevious";
 			this.m_pnlPrevious.Size = new System.Drawing.Size(14, 18);
@@ -167,6 +174,7 @@ namespace MP3Player
 			// m_pnlPlay
 			// 
 			this.m_pnlPlay.BackgroundImage = global::MP3Player.Properties.Resources.play;
+			this.m_pnlPlay.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.m_pnlPlay.Location = new System.Drawing.Point(50, 0);
 			this.m_pnlPlay.Name = "m_pnlPlay";
 			this.m_pnlPlay.Size = new System.Drawing.Size(12, 18);
@@ -178,6 +186,7 @@ namespace MP3Player
 			// m_pnlPause
 			// 
 			this.m_pnlPause.BackgroundImage = global::MP3Player.Properties.Resources.pause;
+			this.m_pnlPause.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.m_pnlPause.Location = new System.Drawing.Point(62, 0);
 			this.m_pnlPause.Name = "m_pnlPause";
 			this.m_pnlPause.Size = new System.Drawing.Size(12, 18);
@@ -189,6 +198,7 @@ namespace MP3Player
 			// m_pnlStop
 			// 
 			this.m_pnlStop.BackgroundImage = global::MP3Player.Properties.Resources.stop;
+			this.m_pnlStop.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.m_pnlStop.Location = new System.Drawing.Point(74, 0);
 			this.m_pnlStop.Name = "m_pnlStop";
 			this.m_pnlStop.Size = new System.Drawing.Size(15, 18);
@@ -200,6 +210,7 @@ namespace MP3Player
 			// m_pnlNext
 			// 
 			this.m_pnlNext.BackgroundImage = global::MP3Player.Properties.Resources.next;
+			this.m_pnlNext.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.m_pnlNext.Location = new System.Drawing.Point(89, 0);
 			this.m_pnlNext.Name = "m_pnlNext";
 			this.m_pnlNext.Size = new System.Drawing.Size(14, 18);
@@ -211,6 +222,7 @@ namespace MP3Player
 			// m_pnlVol
 			// 
 			this.m_pnlVol.BackgroundImage = global::MP3Player.Properties.Resources.vol;
+			this.m_pnlVol.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.m_pnlVol.Location = new System.Drawing.Point(115, 0);
 			this.m_pnlVol.Name = "m_pnlVol";
 			this.m_pnlVol.Size = new System.Drawing.Size(12, 18);
@@ -221,9 +233,11 @@ namespace MP3Player
 			// 
 			// PnlWindowShade
 			// 
-			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+			this.AllowDrop = true;
+			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.BackgroundImage = global::MP3Player.Properties.Resources.background;
+			this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
 			this.Controls.Add(this.m_pnlVol);
 			this.Controls.Add(this.m_pnlNext);
 			this.Controls.Add(this.m_pnlStop);
@@ -240,7 +254,10 @@ namespace MP3Player
 			this.MinimumSize = new System.Drawing.Size(200, 0);
 			this.Name = "PnlWindowShade";
 			this.Size = new System.Drawing.Size(436, 18);
+			this.VisibleChanged += new System.EventHandler(this.PnlWindowShade_VisibleChanged);
+			this.DragDrop += new System.Windows.Forms.DragEventHandler(this.PnlWindowShade_DragDrop);
 			this.MouseDown += new System.Windows.Forms.MouseEventHandler(this.PnlWindowShade_MouseDown);
+			this.DragEnter += new System.Windows.Forms.DragEventHandler(this.PnlWindowShade_DragEnter);
 			this.m_pnlTrackInfo.ResumeLayout(false);
 			this.m_pnlTrackInfo.PerformLayout();
 			this.ResumeLayout(false);

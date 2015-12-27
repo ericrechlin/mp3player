@@ -24,9 +24,10 @@ namespace MP3Player
 		private string[] m_asArgs;
 		private NotifyIcon m_trayIcon = new NotifyIcon();
 		private ContextMenuStrip m_mnuMain = new ContextMenuStrip();
+		public static BackgroundWorker Worker = new BackgroundWorker();
 		public event EventHandler PlaylistChanged;
 		private static Icon m_icon;
-		public static string FlaggedClause = "1 = 0"; // "T.FILENAME like '%Assorted Music%'";
+		public static string FlaggedClause = "1 = 0"; // "FILENAME like '%Assorted Music%'";
 
 		public FrmMain(string[] asArgs)
 		{
@@ -143,11 +144,12 @@ namespace MP3Player
 		public void RestoreFullWindow()
 		{
 			MediaUtil.Settings.DefaultCompactSize = this.Size;
+			MediaUtil.Settings.DefaultCompactLocation = this.Location;
 			m_pnlWindowShade.Visible = false;
 			this.FormBorderStyle = FormBorderStyle.Sizable;
 			m_ptCompactLocation = this.Location;
-			this.Size = MediaUtil.Settings.DefaultFullSize;
 			SetWindowLocationSafely(m_ptFullLocation);
+			this.Size = MediaUtil.Settings.DefaultFullSize;
 			m_pnlMain.Visible = true;
 			this.TopMost = false;
 		}
@@ -165,13 +167,24 @@ namespace MP3Player
 		/// <param name="ptFullLocation"></param>
 		private void SetWindowLocationSafely(Point ptFullLocation)
 		{
-			Point pLoc = ptFullLocation;
+			SetWindowLocationSafely(ptFullLocation, new Point(0, 0));
+		}
+
+		/// <summary>
+		/// Sets the location of this form to the given location, unless that's off screen, in which case
+		/// it moves it to the given fail-safe location.
+		/// </summary>
+		/// <param name="ptFullLocation"></param>
+		/// <param name="ptFailSafeLocation"></param>
+		private void SetWindowLocationSafely(Point ptFullLocation, Point ptFailSafeLocation)
+		{
+			Point ptLoc = ptFullLocation;
 
 			// Make sure the upper left corner will be visible in one of our screens
 			bool bIsInsideBounds = false;
 			foreach (Screen s in Screen.AllScreens)
 			{
-				bIsInsideBounds = s.Bounds.Contains(pLoc);
+				bIsInsideBounds = s.Bounds.Contains(ptLoc);
 				if (bIsInsideBounds)
 				{
 					break;
@@ -181,10 +194,10 @@ namespace MP3Player
 			// If not in a valid screen location, put it in the upper left corner
 			if (!bIsInsideBounds)
 			{
-				pLoc = new Point(0, 0);
+				ptLoc = ptFailSafeLocation;
 			}
 
-			this.Location = pLoc;
+			this.Location = ptLoc;
 		}
 
 		private ListViewItem AddLibraryItemToPlaylist(ListViewItem item)
@@ -377,57 +390,6 @@ namespace MP3Player
 		//    }
 		//}
 
-		#region Windows Shell Interface
-
-		public class WindowsShell
-		{
-			public static int MOD_ALT = 0x1;
-			public static int MOD_CONTROL = 0x2;
-			public static int MOD_SHIFT = 0x4;
-			public static int MOD_WIN = 0x8;
-			public static int WM_HOTKEY = 0x312;
-			//public static int WM_DWMSENDICONICTHUMBNAIL = 0x323;
-
-			[DllImport("user32.dll")]
-			private static extern bool RegisterHotKey(IntPtr hWnd, int id, int fsModifiers, int vlc);
-
-			[DllImport("user32.dll")]
-			private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
-
-			private static int keyId;
-			public static void RegisterHotKey(Form f, Keys key)
-			{
-				int modifiers = 0;
-
-				if ((key & Keys.Alt) == Keys.Alt)
-					modifiers = modifiers | WindowsShell.MOD_ALT;
-
-				if ((key & Keys.Control) == Keys.Control)
-					modifiers = modifiers | WindowsShell.MOD_CONTROL;
-
-				if ((key & Keys.Shift) == Keys.Shift)
-					modifiers = modifiers | WindowsShell.MOD_SHIFT;
-
-				Keys k = key & ~Keys.Control & ~Keys.Shift & ~Keys.Alt;
-				keyId = f.GetHashCode(); // this should be a key unique ID, modify this if you want more than one hotkey
-				RegisterHotKey((IntPtr)f.Handle, keyId, (int)modifiers, (int)k);
-			}
-
-			public static void UnregisterHotKey(Form f)
-			{
-				try
-				{
-					UnregisterHotKey(f.Handle, keyId); // modify this if you want more than one hotkey
-				}
-				catch (Exception ex)
-				{
-					MessageBox.Show(ex.ToString());
-				}
-			}
-		}
-
-		#endregion Windows Shell Interface
-
 		ITaskbarList3 CLSID_TaskbarList;
 
 		[Guid("ea1afb91-9e28-4b86-90e9-9e9f8a5eefaf"),
@@ -551,6 +513,10 @@ namespace MP3Player
 					this.CurrentPlayer.Pause();
 				}
 			}
+			else if (m.Msg == WindowsShell.WM_SHOWME)
+			{
+				ShowThisWindow();
+			}
 
 			//if (m.Msg == WindowsShell.WM_DWMSENDICONICTHUMBNAIL)
 			//{
@@ -590,7 +556,7 @@ namespace MP3Player
 			if (m_chkAlbum.Checked || m_chkArtist.Checked || m_chkTitle.Checked || m_chkYear.Checked || m_chkGenre.Checked)
 			{
 				string sFlagged = FrmMain.FlaggedClause;
-				string sSQL = "select T.*, P.PLAYCOUNT, P.LASTPLAY, case when " + sFlagged + " then 1 else 0 end as FLAGGED from TRACKS T left join PLAYS P on T.HASH = P.HASH ";
+				string sSQL = "select *, case when " + sFlagged + " then 1 else 0 end as FLAGGED from TRACKS ";
 
 				SearchFields fields = (m_chkTitle.Checked ? SearchFields.Title : SearchFields.None) |
 					(m_chkArtist.Checked ? SearchFields.Artist : SearchFields.None) |
@@ -602,7 +568,7 @@ namespace MP3Player
 				string sWhere = MediaLibrary.BuildQueryString(m_txtSearch.Text, fields);
 
 				m_sLastWhereClause = sWhere;
-				sSQL += sWhere + " order by T.ARTIST, T.ALBUM, cast(T.TRACK as decimal(10)), T.TITLE";
+				sSQL += sWhere + " order by ARTIST, ALBUM, cast(TRACK as decimal(10)), TITLE";
 
 				this.Cursor = Cursors.WaitCursor;
 				DateTime dtStart = DateTime.Now;
@@ -914,11 +880,11 @@ namespace MP3Player
 
 		private void PerformDefaultLibraryAction()
 		{
-			if (MediaUtil.Settings.DefaultLibraryAction == "replace")
+			if (MediaUtil.Settings.DefaultLibraryAction == PlayerSettings.Actions.Replace)
 			{
 				LibraryCurrentItemActionReplace();
 			}
-			else if (MediaUtil.Settings.DefaultLibraryAction == "play")
+			else if (MediaUtil.Settings.DefaultLibraryAction == PlayerSettings.Actions.Play)
 			{
 				LibraryCurrentItemActionPlay();
 			}
@@ -1169,9 +1135,9 @@ namespace MP3Player
 			m_pnlMain.Visible = false;
 			this.FormBorderStyle = FormBorderStyle.None;
 			this.Size = MediaUtil.Settings.DefaultCompactSize;
-			this.Height = 18;
 			this.WindowState = FormWindowState.Normal;
 
+			m_ptCompactLocation = MediaUtil.Settings.DefaultCompactLocation;
 			SetWindowLocationSafely(m_ptCompactLocation);
 			m_pnlWindowShade.Left = 0;
 			m_pnlWindowShade.Top = 0;
@@ -1286,25 +1252,101 @@ namespace MP3Player
 		{
 			OpenFileDialog ofd = new OpenFileDialog();
 			ofd.Filter = "Music Files (*.mp3, *.wma, *.wav)|*.mp3;*.wma;*.wav|All Files (*.*)|*.*";
+			ofd.Multiselect = true;
 			ofd.RestoreDirectory = true;
 
 			if (ofd.ShowDialog() == DialogResult.OK)
 			{
-				TrackInfo t = MediaUtil.GetTrackInfoForFile(ofd.FileName);
-				if (t.Error.Length > 0)
-				{
-					FrmLibraryMaint.PublishErrors();
-					return;
-				}
+				PerformDefaultFileOption(ofd.FileNames);
+			}
+		}
 
-				ListViewItem item = MediaUtil.GetPlaylistListViewItem(t);
-				m_lvPlaylist.Items.Add(item);
+		/// <summary>
+		/// For the given list of files, perform the default playlist option for them (either replace the playlist and start playing,
+		/// add to the playlist and start playing, or add to the playlist and don't start playing).
+		/// </summary>
+		/// <param name="asFiles"></param>
+		public void PerformDefaultFileOption(string[] asFiles)
+		{
+			if (asFiles.Length == 0)
+			{
+				return;
+			}
 
-				// Reindex playlist
-				OnPlaylistChanged(new EventArgs());
+			if (MediaUtil.Settings.DefaultFileAction == PlayerSettings.Actions.Replace)
+			{
+				m_lvPlaylist.Items.Clear();
+			}
 
+			ListViewItem item = AddFilesToPlaylist(asFiles, null);
+
+			// Start it playing unless we are only supposed to enqueue and something is already playing
+			if (item != null && !(MediaUtil.Settings.DefaultFileAction == PlayerSettings.Actions.Enqueue && this.CurrentPlayer.Media != null && this.CurrentPlayer.Media.IsPlaying))
+			{
 				this.CurrentPlayer.OpenMedia(item);
 			}
+		}
+
+		/// <summary>
+		/// Adds the given files to the playlist.  If lviAfter is specified, they will be added after that item
+		/// in the playlist.  Otherwise they will be added at the end.
+		/// </summary>
+		/// <param name="asFiles"></param>
+		/// <param name="lviAfter"></param>
+		/// <returns></returns>
+		public ListViewItem AddFilesToPlaylist(string[] asFiles, ListViewItem lviAfter)
+		{
+			ListViewItem item = null;
+			List<ListViewItem> alvItems = new List<ListViewItem>();
+			foreach (string sFile in asFiles)
+			{
+				// Look up the ID3 tag info to make the list view item
+				TrackInfo t = MediaUtil.GetTrackInfoForFile(sFile);
+				t.RefreshedFromFile = true;
+				if (t.Error.Length > 0)
+				{
+					continue;
+				}
+
+				ListViewItem lvi = new ListViewItem(t.Artist);
+				MediaUtil.RefreshPlaylistListViewItem(t, lvi);
+				alvItems.Add(lvi);
+
+				// Record the first item loaded to return
+				if (item == null)
+				{
+					item = lvi;
+				}
+			}
+
+			FrmLibraryMaint.PublishErrors();
+
+			if (alvItems.Count > 0)
+			{
+				if (lviAfter != null)
+				{
+					int nDropPosition = lviAfter.Index;
+					foreach (ListViewItem itemDragged in alvItems)
+					{
+						m_lvPlaylist.Items.Insert(nDropPosition, itemDragged);
+						nDropPosition++;
+					}
+				}
+				else
+				{
+					List<ListViewItem> items = new List<ListViewItem>();
+					foreach (ListViewItem itemDragged in alvItems)
+					{
+						items.Add(itemDragged);
+					}
+					m_lvPlaylist.Items.AddRange(items.ToArray());
+				}
+			}
+
+			// Reindex playlist
+			OnPlaylistChanged(new EventArgs());
+
+			return item;
 		}
 
 		/// <summary>
@@ -1335,6 +1377,65 @@ namespace MP3Player
 		private void CurrentPlayer_Stopped(object sender, EventArgs e)
 		{
 			SetTaskbarStopped();
+		}
+
+		/// <summary>
+		/// Hidden item to help find duplicates.  If at least three different track titles
+		/// in a row are there multiple times in a row, highlight the last of them.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_lblResultsInfo_Click(object sender, EventArgs e)
+		{
+			if (m_lvLibrary.Items.Count == 0)
+			{
+				return;
+			}
+
+			int nStart = 0;
+			ListView.SelectedIndexCollection sic = m_lvLibrary.SelectedIndices;
+			if (sic.Count > 0)
+			{
+				// Start with the last highlighted record
+				nStart = sic[sic.Count - 1];
+			}
+
+			List<string> asLastDuplicated = new List<string>();
+			string sLastTitle = string.Empty;
+			bool bLastWasNew = true;
+			for (int i = nStart; i < m_lvLibrary.Items.Count; i++)
+			{
+				ListViewItem lvi = m_lvLibrary.Items[i];
+				TrackInfo t = (TrackInfo)lvi.Tag;
+
+				if (bLastWasNew && t.Title.ToUpper() != sLastTitle)
+				{
+					asLastDuplicated.Clear();
+				}
+
+				if (!asLastDuplicated.Contains(t.Title.ToUpper()))
+				{
+					if (t.Title.ToUpper() == sLastTitle)
+					{
+						asLastDuplicated.Add(t.Title.ToUpper());
+						bLastWasNew = false;
+					}
+					else
+					{
+						sLastTitle = t.Title.ToUpper();
+						bLastWasNew = true;
+					}
+				}
+
+				if (asLastDuplicated.Count > 2)
+				{
+					// Found a run of at least 3 duplicated titles in a row, so highlight it and scroll to it
+					m_lvLibrary.SelectedItems.Clear();
+					m_lvLibrary.Items[i].Selected = true;
+					m_lvLibrary.EnsureVisible(i);
+					return;
+				}
+			}
 		}
 
 		#endregion Other Main Form Handlers
@@ -1451,44 +1552,7 @@ namespace MP3Player
 			else if (e.Data.GetDataPresent(DataFormats.FileDrop))
 			{
 				string[] asFileDropped = (string[])e.Data.GetData(DataFormats.FileDrop);
-				List<ListViewItem> alvItemsDropped = new List<ListViewItem>();
-				foreach (string sFileDropped in asFileDropped)
-				{
-					// Look up the ID3 tag info to make the list view item
-					TrackInfo t = MediaUtil.GetTrackInfoForFile(sFileDropped);
-					t.RefreshedFromFile = true;
-					if (t.Error.Length > 0)
-					{
-						continue;
-					}
-					ListViewItem lvi = new ListViewItem(t.Artist);
-					MediaUtil.RefreshPlaylistListViewItem(t, lvi);
-					alvItemsDropped.Add(lvi);
-				}
-
-				FrmLibraryMaint.PublishErrors();
-
-				if (alvItemsDropped.Count > 0)
-				{
-					if (item != null)
-					{
-						int nDropPosition = item.Index;
-						foreach (ListViewItem itemDragged in alvItemsDropped)
-						{
-							m_lvPlaylist.Items.Insert(nDropPosition, itemDragged);
-							nDropPosition++;
-						}
-					}
-					else
-					{
-						List<ListViewItem> items = new List<ListViewItem>();
-						foreach (ListViewItem itemDragged in alvItemsDropped)
-						{
-							items.Add(itemDragged);
-						}
-						m_lvPlaylist.Items.AddRange(items.ToArray());
-					}
-				}
+				AddFilesToPlaylist(asFileDropped, item);
 			}
 
 			// Reindex playlist
@@ -1523,7 +1587,6 @@ namespace MP3Player
 				CLSID_TaskbarList = Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("56FDF344-FD6D-11D0-958A-006097C9A090"), true)) as ITaskbarList3;
 			}
 
-			MediaUtil.Settings.LoadSettings();
 			this.Size = MediaUtil.Settings.DefaultFullSize;
 			this.ShowInTaskbar = MediaUtil.Settings.ShowInTaskbar;
 
@@ -1546,8 +1609,17 @@ namespace MP3Player
 			m_pnlWindowShade.Visible = false;
 			this.Controls.Add(m_pnlWindowShade);
 
+			if (MediaUtil.Settings.DefaultCompactLocation == new Point(-1, -1))
+			{
+				MediaUtil.Settings.DefaultCompactLocation = this.Location;
+			}
+
+			m_ptCompactLocation = MediaUtil.Settings.DefaultCompactLocation;
 			m_ptFullLocation = this.Location;
-			m_ptCompactLocation = this.Location;
+
+			this.CurrentPlayer.Volume = MediaUtil.Settings.LastVolume;
+			this.CurrentPlayer.Balance = MediaUtil.Settings.LastBalance;
+			this.CurrentPlayer.Muted = MediaUtil.Settings.LastMuted;
 
 			if (MediaUtil.Settings.RememberPlaylist && File.Exists(MediaUtil.Settings.DefaultPlaylistFile))
 			{
@@ -1613,6 +1685,11 @@ namespace MP3Player
 
 				FrmLibraryMaint.PublishErrors();
 			}
+
+			if (MediaUtil.Settings.CompactMode)
+			{
+				m_btnCompact_Click(null, null);
+			}
 		}
 
 		/// <summary>
@@ -1674,6 +1751,16 @@ namespace MP3Player
 		/// <param name="e"></param>
 		private void FrmMain_FormClosing(object sender, FormClosingEventArgs e)
 		{
+			if (FrmLibraryMaint.ProgressCurrent != 0 || FrmLibraryMaint.ProgressMaximum != 1)
+			{
+				DialogResult dr = MessageBox.Show("The library is currently loading data.  Quitting will stop this.  Are you sure you want to quit?", "Confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+				if (dr == DialogResult.No)
+				{
+					e.Cancel = true;
+					return;
+				}
+			}
+
 			WindowsShell.UnregisterHotKey(this);
 
 			if (m_pnlMain.Visible)
@@ -1692,6 +1779,13 @@ namespace MP3Player
 				MediaUtil.Settings.LastPlayingTime = this.CurrentPlayer.Media.GetCurrentPosition();
 			}
 
+			MediaUtil.Settings.LastVolume = this.CurrentPlayer.Volume;
+			MediaUtil.Settings.LastBalance = this.CurrentPlayer.Balance;
+			MediaUtil.Settings.LastMuted = this.CurrentPlayer.Muted;
+
+			// If the window has been shrunken to the compact size, we are in compact mode
+			MediaUtil.Settings.CompactMode = this.Size == MediaUtil.Settings.DefaultCompactSize;
+
 			MediaUtil.Settings.SaveSettings();
 
 			if (MediaUtil.Settings.RememberPlaylist)
@@ -1705,6 +1799,21 @@ namespace MP3Player
 
 				PlaylistUtil.SavePlaylist(playList, MediaUtil.Settings.DefaultPlaylistFile);
 			}
+		}
+
+		/// <summary>
+		/// Bring this form to the foreground by making it Always On Top and then restore the previous value of that setting.
+		/// </summary>
+		private void ShowThisWindow()
+		{
+			if (this.WindowState == FormWindowState.Minimized)
+			{
+				this.WindowState = FormWindowState.Normal;
+			}
+
+			bool bTop = this.TopMost;
+			this.TopMost = true;
+			this.TopMost = bTop;
 		}
 
 		#endregion Form Loading/Closing

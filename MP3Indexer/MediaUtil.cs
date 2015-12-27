@@ -173,6 +173,12 @@ namespace MP3Player
 					t.AlbumArtist = file.Tag.JoinedAlbumArtists;
 				}
 
+				t.Performer = string.Empty;
+				if (file.Tag.JoinedPerformers != null)
+				{
+					t.Performer = file.Tag.JoinedPerformers;
+				}
+
 				t.Comments = string.Empty;
 				if (file.Tag.Comment != null)
 				{
@@ -510,6 +516,19 @@ namespace MP3Player
 			{
 				// Note that if there is more than one album artist, all others will be lost
 				file.Tag.AlbumArtists = new string[] { t.AlbumArtist };
+				bHasChanges = true;
+			}
+
+			if (file.Tag.Performers.Length == 1 && t.Performer.Length == 0)
+			{
+				file.Tag.Performers = new string[0];
+				bHasChanges = true;
+			}
+			else if ((file.Tag.Performers.Length == 0 && t.Performer.Length > 0) ||
+				(file.Tag.Performers.Length > 0 && file.Tag.Performers[0] != t.Performer))
+			{
+				// Note that if there is more than one performer, all others will be lost
+				file.Tag.Performers = new string[] { t.Performer };
 				bHasChanges = true;
 			}
 

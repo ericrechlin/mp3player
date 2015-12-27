@@ -17,13 +17,15 @@ namespace MP3Player
 			InitializeComponent();
 
 			m_player = player;
-			if (m_player.Media != null)
-			{
-				m_trkVolume.Value = m_player.Volume;
-				m_chkMute.Checked = m_player.Muted;
-			}
+			m_trkVolume.Value = m_player.Volume;
+			m_chkMute.Checked = m_player.Muted;
 
 			this.Icon = FrmMain.ApplicationIcon;
+		}
+
+		private void FrmVolumePopUp_Deactivate(object sender, EventArgs e)
+		{
+			this.Close();
 		}
 
 		private void m_trkVolume_Scroll(object sender, EventArgs e)

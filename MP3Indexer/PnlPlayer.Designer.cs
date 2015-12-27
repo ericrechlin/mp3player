@@ -297,11 +297,16 @@ namespace MP3Player
 			// 
 			// PnlPlayer
 			// 
-			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+			this.AllowDrop = true;
+			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+			this.AutoSize = true;
+			this.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
 			this.Controls.Add(this.m_gbxCurrentlyPlaying);
 			this.Name = "PnlPlayer";
 			this.Size = new System.Drawing.Size(946, 132);
+			this.DragDrop += new System.Windows.Forms.DragEventHandler(this.PnlPlayer_DragDrop);
+			this.DragEnter += new System.Windows.Forms.DragEventHandler(this.PnlPlayer_DragEnter);
 			this.m_gbxCurrentlyPlaying.ResumeLayout(false);
 			this.m_gbxCurrentlyPlaying.PerformLayout();
 			this.m_pnlBalance.ResumeLayout(false);

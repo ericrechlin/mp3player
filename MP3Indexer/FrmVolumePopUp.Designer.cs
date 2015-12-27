@@ -59,8 +59,8 @@ namespace MP3Player
 			// 
 			// FrmVolumePopUp
 			// 
-			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.ClientSize = new System.Drawing.Size(162, 30);
 			this.ControlBox = false;
 			this.Controls.Add(this.m_chkMute);
@@ -68,6 +68,7 @@ namespace MP3Player
 			this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
 			this.Name = "FrmVolumePopUp";
 			this.ShowInTaskbar = false;
+			this.Deactivate += new System.EventHandler(this.FrmVolumePopUp_Deactivate);
 			((System.ComponentModel.ISupportInitialize)(this.m_trkVolume)).EndInit();
 			this.ResumeLayout(false);
 			this.PerformLayout();

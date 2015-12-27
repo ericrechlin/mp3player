@@ -123,6 +123,7 @@
       <DependentUpon>PnlWindowShade.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
+    <Compile Include="ProgressMonitorArgs.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="FrmLibrarySQL.resx">
       <SubType>Designer</SubType>

@@ -20,6 +20,7 @@ namespace MP3Player
 		private Timer m_tmrTimer = new Timer();
 		private bool m_bGoingLeft = false;
 		private int m_nCounter = 0;
+		private int m_nDesignHeight = 18;
 
 		[DllImportAttribute("user32.dll")]
 		public static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
@@ -30,11 +31,54 @@ namespace MP3Player
 		{
 			InitializeComponent();
 			m_pnlTrackInfo.ForeColor = Color.FromArgb(162, 193, 204);
+			m_nDesignHeight = this.Height;
 
 			m_frmMain = frm;
 			m_tmrTimer.Interval = 50;
 			m_tmrTimer.Tick += new EventHandler(m_tmrTimer_Tick);
 			m_tmrTimer.Start();
+		}
+
+		/// <summary>
+		/// Ensure the main form (the container of this) has the right height based on this control's height.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void PnlWindowShade_VisibleChanged(object sender, EventArgs e)
+		{
+			if (!this.Visible)
+			{
+				return;
+			}
+
+			m_frmMain.Height = this.Height;
+		}
+
+		/// <summary>
+		/// Play or enqueue any files dropped on this window.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void PnlWindowShade_DragDrop(object sender, DragEventArgs e)
+		{
+			if (e.Data.GetDataPresent(DataFormats.FileDrop))
+			{
+				string[] asFileDropped = (string[])e.Data.GetData(DataFormats.FileDrop);
+				m_frmMain.PerformDefaultFileOption(asFileDropped);
+			}
+		}
+
+		/// <summary>
+		/// Allow files to be dropped on this window.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void PnlWindowShade_DragEnter(object sender, DragEventArgs e)
+		{
+			if (e.Data.GetDataPresent(DataFormats.FileDrop))
+			{
+				e.Effect = DragDropEffects.Copy;
+			}
 		}
 
 		private void m_tmrTimer_Tick(object sender, EventArgs e)
@@ -286,6 +330,8 @@ namespace MP3Player
 
 		private void m_pnlExit_Click(object sender, EventArgs e)
 		{
+			MediaUtil.Settings.DefaultCompactSize = this.Size;
+			MediaUtil.Settings.DefaultCompactLocation = m_frmMain.Location;
 			m_frmMain.Close();
 		}
 
@@ -362,8 +408,31 @@ namespace MP3Player
 			{
 				m_pnlVol.BackgroundImage = global::MP3Player.Properties.Resources.vol_hover;
 				m_frmVolumePopUp = new FrmVolumePopUp(m_frmMain.CurrentPlayer);
+				m_frmVolumePopUp.StartPosition = FormStartPosition.Manual;
+
+				// If any of the popup would be below the edge of the screen, make it above instead of below
+				bool bIsInsideBounds = false;
+				Point ptLoc = new Point(m_frmMain.Location.X + 1, m_frmMain.Location.Y + this.Height + m_frmVolumePopUp.Height);
+				foreach (Screen s in Screen.AllScreens)
+				{
+					bIsInsideBounds = s.Bounds.Contains(ptLoc);
+					if (bIsInsideBounds)
+					{
+						break;
+					}
+				}
+
+				if (bIsInsideBounds)
+				{
+					m_frmVolumePopUp.Location = new Point(m_frmMain.Location.X + 1, m_frmMain.Location.Y + this.Height);
+				}
+				else
+				{
+					// Make it above the windowshade instead
+					m_frmVolumePopUp.Location = new Point(m_frmMain.Location.X + 1, m_frmMain.Location.Y - m_frmVolumePopUp.Height);
+				}
+
 				m_frmVolumePopUp.Show();
-				m_frmVolumePopUp.Location = new Point(m_frmMain.Location.X + 1, m_frmMain.Location.Y + 18);
 				m_frmVolumePopUp.TopMost = m_frmMain.TopMost;
 			}
 		}

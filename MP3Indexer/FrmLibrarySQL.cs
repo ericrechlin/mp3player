@@ -75,7 +75,7 @@ namespace MP3Player
 					}
 					else
 					{
-						m_lblResultsText.Text = "Ran SQL statement successfully";
+						m_lblResultsText.Text = "Ran SQL statement successfully.  " + n + " records affected.";
 					}
 				}
 			}
