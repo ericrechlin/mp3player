@@ -18,6 +18,8 @@ namespace MP3Player
 		private TrackInfo m_trackInfo = new TrackInfo();
 		private Image m_imgCurrent;
 		private bool m_bInError = false;
+		private ToolTip m_ttTrackTime = new ToolTip();
+		private int m_nLastToolTipValue = 0;
 
 		public event EventHandler Opened;
 		public event EventHandler Playing;
@@ -32,6 +34,10 @@ namespace MP3Player
 
 			m_tmrPlaying.Interval = 100;
 			m_tmrPlaying.Tick += new EventHandler(m_tmrPlaying_Tick);
+
+			m_ttTrackTime.AutoPopDelay = 3000;
+			m_ttTrackTime.InitialDelay = 1000;
+			m_ttTrackTime.ReshowDelay = 500;
 
 			m_gbxCurrentlyPlaying.Dock = DockStyle.Fill;
 		}
@@ -268,6 +274,92 @@ namespace MP3Player
 			m_btnPause.BackgroundImage = global::MP3Player.Properties.Resources.pause_bw;
 			m_btnStop.Enabled = true;
 			m_btnStop.BackgroundImage = global::MP3Player.Properties.Resources.stop_bw;
+
+			if (MediaUtil.Settings.ShowToastNotifications)
+			{
+				FrmToastNotification frm = new FrmToastNotification();
+
+				// Resize the notification based on configuration
+				int nSizeDifference = MediaUtil.Settings.ToastSize - frm.Width;
+				frm.Width += nSizeDifference;
+				frm.Height += nSizeDifference;
+
+				// Show the information on the notification
+				frm.ShowAlbumArt(m_imgCurrent);
+				frm.ShowTrackInfo(m_trackInfo);
+				frm.StartPosition = FormStartPosition.Manual;
+
+				// Determine which screen to put it in based on configuration
+				Screen screen;
+				if (MediaUtil.Settings.ToastScreen == PlayerSettings.Screens.Any)
+				{
+					// Find the screen that more-or-less matches the corner requested
+					screen = Screen.PrimaryScreen;
+					foreach (Screen screenCheck in Screen.AllScreens)
+					{
+						if ((MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperLeft ||
+							MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerLeft) &&
+							screenCheck.Bounds.Left < screen.Bounds.Left)
+						{
+							// Found (and need) a screen more to the left
+							screen = screenCheck;
+						}
+						else if ((MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperRight ||
+							MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerRight) &&
+							screenCheck.Bounds.Right > screen.Bounds.Right)
+						{
+							// Found (and need) a screen more to the right
+							screen = screenCheck;
+						}
+						else if ((MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperRight ||
+							MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperLeft) &&
+							screenCheck.Bounds.Top + 400 < screen.Bounds.Top)
+						{
+							// Found (and need) a screen more to the top (by at least 400 pixels to avoid the common case of slightly different heights side-by-side)
+							screen = screenCheck;
+						}
+						else if ((MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerRight ||
+							MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerLeft) &&
+							screenCheck.Bounds.Bottom - 400 > screen.Bounds.Bottom)
+						{
+							// Found (and need) a screen more to the bottom (by at least 400 pixels to avoid the common case of slightly different heights side-by-side)
+							screen = screenCheck;
+						}
+					}
+				}
+				else if (MediaUtil.Settings.ToastScreen == PlayerSettings.Screens.Primary)
+				{
+					screen = Screen.PrimaryScreen;
+				}
+				else //if (MediaUtil.Settings.ToastScreen == PlayerSettings.Screens.Current)
+				{
+					screen = Screen.FromControl(this);
+				}
+
+				// Determine which corner to put it in based on configuration
+				int nInset = 2;
+				int nRightmost = screen.WorkingArea.Width - frm.Width;
+				int nBottommost = screen.WorkingArea.Height - frm.Height;
+				if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperLeft)
+				{
+					frm.Location = new Point(nInset, nInset);
+				}
+				else if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperRight)
+				{
+					frm.Location = new Point(nRightmost - nInset, nInset);
+				}
+				else if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerLeft)
+				{
+					frm.Location = new Point(nInset, nBottommost - nInset);
+				}
+				else //if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerRight)
+				{
+					frm.Location = new Point(nRightmost - nInset, nBottommost - nInset);
+				}
+
+				frm.Show();
+				frm.TopMost = true;
+			}
 
 			OnPlaying(new EventArgs());
 		}
@@ -533,7 +625,7 @@ namespace MP3Player
 				{
 					dFraction = 0;
 				}
-				if (dFraction > 1)
+				else if (dFraction > 1)
 				{
 					dFraction = 1;
 				}
@@ -622,7 +714,7 @@ namespace MP3Player
 				{
 					dFraction = 0;
 				}
-				if (dFraction > 1)
+				else if (dFraction > 1)
 				{
 					dFraction = 1;
 				}
@@ -646,7 +738,7 @@ namespace MP3Player
 				{
 					dFraction = 0;
 				}
-				if (dFraction > 1)
+				else if (dFraction > 1)
 				{
 					dFraction = 1;
 				}
@@ -836,6 +928,42 @@ namespace MP3Player
 			if (e.Data.GetDataPresent(DataFormats.FileDrop))
 			{
 				e.Effect = DragDropEffects.Copy;
+			}
+		}
+
+		/// <summary>
+		/// Show a tooltip with the timestamp of the hovered position when the mouse hovers over the seek bar.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_trkSeekBar_MouseMove(object sender, MouseEventArgs e)
+		{
+			if (e.Y > 24)
+			{
+				// Ignore when the mouse isn't over the main part of the seekbar
+				m_ttTrackTime.Active = false;
+				return;
+			}
+
+			// Trackbar is inset 14 pixels from the edges of the control on each side, so adjust accordingly
+			double dFraction = (double)(e.X - 14) / (m_trkSeekBar.Width - 28);
+			if (dFraction < 0)
+			{
+				dFraction = 0;
+			}
+			else if (dFraction > 1)
+			{
+				dFraction = 1;
+			}
+
+			int nValue = m_trkSeekBar.Minimum + Convert.ToInt32(dFraction * (m_trkSeekBar.Maximum - m_trkSeekBar.Minimum));
+
+			if (m_nLastToolTipValue - nValue > 1000 || m_nLastToolTipValue - nValue < -1000)
+			{
+				// Only reshow the tooltip if the mouse has moved more than 1 second
+				m_nLastToolTipValue = nValue;
+				m_ttTrackTime.Active = true;
+				m_ttTrackTime.SetToolTip(m_trkSeekBar, MediaUtil.MSToTime(nValue, false));
 			}
 		}
 

@@ -220,6 +220,7 @@ namespace MP3Player
 			this.m_trkSeekBar.ValueChanged += new System.EventHandler(this.m_trkSeekBar_ValueChanged);
 			this.m_trkSeekBar.Scroll += new System.EventHandler(this.m_trkSeekBar_Scroll);
 			this.m_trkSeekBar.MouseDown += new System.Windows.Forms.MouseEventHandler(this.m_trkSeekBar_MouseDown);
+			this.m_trkSeekBar.MouseMove += new System.Windows.Forms.MouseEventHandler(this.m_trkSeekBar_MouseMove);
 			// 
 			// m_btnShowFolder
 			// 

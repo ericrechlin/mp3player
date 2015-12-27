@@ -29,6 +29,9 @@ namespace MP3Player
 			m_chkRetainTimestamp.Checked = MediaUtil.Settings.RetainTimestamp;
 			m_chkIgnoreTheSort.Checked = MediaUtil.Settings.IgnoreTheSort;
 			m_chkShowPlaylistIndexInCompactMode.Checked = MediaUtil.Settings.ShowPlaylistIndexInCompactMode;
+			m_chkShowToastNotifications.Checked = MediaUtil.Settings.ShowToastNotifications;
+			m_txtToastDuration.Text = MediaUtil.Settings.ToastDuration.ToString();
+			m_txtToastSize.Text = MediaUtil.Settings.ToastSize.ToString();
 
 			if (MediaUtil.Settings.DefaultLibraryAction == PlayerSettings.Actions.Replace)
 			{
@@ -55,6 +58,36 @@ namespace MP3Player
 			{
 				m_rbEnqueueFile.Checked = true;
 			}
+
+			if (MediaUtil.Settings.ToastScreen == PlayerSettings.Screens.Any)
+			{
+				m_rbAny.Checked = true;
+			}
+			else if (MediaUtil.Settings.ToastScreen == PlayerSettings.Screens.Primary)
+			{
+				m_rbPrimary.Checked = true;
+			}
+			else //if (MediaUtil.Settings.ToastScreen == PlayerSettings.Screens.Current)
+			{
+				m_rbCurrent.Checked = true;
+			}
+
+			if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperLeft)
+			{
+				m_rbUpperLeft.Checked = true;
+			}
+			else if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperRight)
+			{
+				m_rbUpperRight.Checked = true;
+			}
+			else if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerLeft)
+			{
+				m_rbLowerLeft.Checked = true;
+			}
+			else //if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerRight)
+			{
+				m_rbLowerRight.Checked = true;
+			}
 		}
 
 		private void m_btnCancel_Click(object sender, EventArgs e)
@@ -77,6 +110,17 @@ namespace MP3Player
 			MediaUtil.Settings.RetainTimestamp = m_chkRetainTimestamp.Checked;
 			MediaUtil.Settings.IgnoreTheSort = m_chkIgnoreTheSort.Checked;
 			MediaUtil.Settings.ShowPlaylistIndexInCompactMode = m_chkShowPlaylistIndexInCompactMode.Checked;
+			MediaUtil.Settings.ShowToastNotifications = m_chkShowToastNotifications.Checked;
+
+			int nValue;
+			if (Int32.TryParse(m_txtToastDuration.Text, out nValue))
+			{
+				MediaUtil.Settings.ToastDuration = nValue;
+			}
+			if (Int32.TryParse(m_txtToastSize.Text, out nValue))
+			{
+				MediaUtil.Settings.ToastSize = nValue;
+			}
 
 			if (m_rbReplace.Checked)
 			{
@@ -104,8 +148,39 @@ namespace MP3Player
 				MediaUtil.Settings.DefaultFileAction = PlayerSettings.Actions.Enqueue;
 			}
 
+			if (m_rbAny.Checked)
+			{
+				MediaUtil.Settings.ToastScreen = PlayerSettings.Screens.Any;
+			}
+			else if (m_rbPrimary.Checked)
+			{
+				MediaUtil.Settings.ToastScreen = PlayerSettings.Screens.Primary;
+			}
+			else //if (m_rbCurrent.Checked)
+			{
+				MediaUtil.Settings.ToastScreen = PlayerSettings.Screens.Current;
+			}
+
+			if (m_rbUpperLeft.Checked)
+			{
+				MediaUtil.Settings.ToastLocation = PlayerSettings.Corners.UpperLeft;
+			}
+			else if (m_rbUpperRight.Checked)
+			{
+				MediaUtil.Settings.ToastLocation = PlayerSettings.Corners.UpperRight;
+			}
+			else if (m_rbLowerLeft.Checked)
+			{
+				MediaUtil.Settings.ToastLocation = PlayerSettings.Corners.LowerLeft;
+			}
+			else //if (m_rbLowerRight.Checked)
+			{
+				MediaUtil.Settings.ToastLocation = PlayerSettings.Corners.LowerRight;
+			}
+
 			MediaUtil.Settings.SaveSettings();
 			Close();
 		}
+
 	}
 }

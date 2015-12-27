@@ -376,7 +376,7 @@ namespace MP3Player
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.m_pbAlbumArt.Location = new System.Drawing.Point(6, 6);
 			this.m_pbAlbumArt.Name = "m_pbAlbumArt";
-			this.m_pbAlbumArt.Size = new System.Drawing.Size(605, 290);
+			this.m_pbAlbumArt.Size = new System.Drawing.Size(605, 316);
 			this.m_pbAlbumArt.TabIndex = 0;
 			this.m_pbAlbumArt.TabStop = false;
 			this.m_pbAlbumArt.SizeChanged += new System.EventHandler(this.m_pbAlbumArt_SizeChanged);

@@ -51,8 +51,24 @@ namespace MP3Player
 			this.m_rbPlayFile = new System.Windows.Forms.RadioButton();
 			this.m_rbEnqueueFile = new System.Windows.Forms.RadioButton();
 			this.m_chkShowPlaylistIndexInCompactMode = new System.Windows.Forms.CheckBox();
+			this.m_grpToastScreen = new System.Windows.Forms.GroupBox();
+			this.m_rbAny = new System.Windows.Forms.RadioButton();
+			this.m_rbCurrent = new System.Windows.Forms.RadioButton();
+			this.m_rbPrimary = new System.Windows.Forms.RadioButton();
+			this.m_grpToastPosition = new System.Windows.Forms.GroupBox();
+			this.m_rbUpperRight = new System.Windows.Forms.RadioButton();
+			this.m_rbLowerLeft = new System.Windows.Forms.RadioButton();
+			this.m_rbUpperLeft = new System.Windows.Forms.RadioButton();
+			this.m_rbLowerRight = new System.Windows.Forms.RadioButton();
+			this.m_chkShowToastNotifications = new System.Windows.Forms.CheckBox();
+			this.m_txtToastSize = new System.Windows.Forms.TextBox();
+			this.m_lblPixelsWide = new System.Windows.Forms.Label();
+			this.m_txtToastDuration = new System.Windows.Forms.TextBox();
+			this.m_lblSeconds = new System.Windows.Forms.Label();
 			this.m_grpDefaultAction.SuspendLayout();
 			this.m_gbDefaultFileAction.SuspendLayout();
+			this.m_grpToastScreen.SuspendLayout();
+			this.m_grpToastPosition.SuspendLayout();
 			this.SuspendLayout();
 			// 
 			// m_chkAlwaysOnTopCompact
@@ -68,10 +84,10 @@ namespace MP3Player
 			// m_btnSave
 			// 
 			this.m_btnSave.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-			this.m_btnSave.Location = new System.Drawing.Point(390, 286);
+			this.m_btnSave.Location = new System.Drawing.Point(390, 382);
 			this.m_btnSave.Name = "m_btnSave";
 			this.m_btnSave.Size = new System.Drawing.Size(75, 23);
-			this.m_btnSave.TabIndex = 16;
+			this.m_btnSave.TabIndex = 23;
 			this.m_btnSave.Text = "Save";
 			this.m_btnSave.UseVisualStyleBackColor = true;
 			this.m_btnSave.Click += new System.EventHandler(this.m_btnSave_Click);
@@ -80,10 +96,10 @@ namespace MP3Player
 			// 
 			this.m_btnCancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.m_btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-			this.m_btnCancel.Location = new System.Drawing.Point(471, 286);
+			this.m_btnCancel.Location = new System.Drawing.Point(471, 382);
 			this.m_btnCancel.Name = "m_btnCancel";
 			this.m_btnCancel.Size = new System.Drawing.Size(75, 23);
-			this.m_btnCancel.TabIndex = 15;
+			this.m_btnCancel.TabIndex = 22;
 			this.m_btnCancel.Text = "Cancel";
 			this.m_btnCancel.UseVisualStyleBackColor = true;
 			this.m_btnCancel.Click += new System.EventHandler(this.m_btnCancel_Click);
@@ -180,10 +196,10 @@ namespace MP3Player
 			this.m_grpDefaultAction.Controls.Add(this.m_rbReplace);
 			this.m_grpDefaultAction.Controls.Add(this.m_rbPlay);
 			this.m_grpDefaultAction.Controls.Add(this.m_rbEnqueue);
-			this.m_grpDefaultAction.Location = new System.Drawing.Point(12, 185);
+			this.m_grpDefaultAction.Location = new System.Drawing.Point(12, 280);
 			this.m_grpDefaultAction.Name = "m_grpDefaultAction";
 			this.m_grpDefaultAction.Size = new System.Drawing.Size(260, 90);
-			this.m_grpDefaultAction.TabIndex = 13;
+			this.m_grpDefaultAction.TabIndex = 20;
 			this.m_grpDefaultAction.TabStop = false;
 			this.m_grpDefaultAction.Text = "Default Library Action";
 			// 
@@ -246,10 +262,10 @@ namespace MP3Player
 			this.m_gbDefaultFileAction.Controls.Add(this.m_rbReplaceFile);
 			this.m_gbDefaultFileAction.Controls.Add(this.m_rbPlayFile);
 			this.m_gbDefaultFileAction.Controls.Add(this.m_rbEnqueueFile);
-			this.m_gbDefaultFileAction.Location = new System.Drawing.Point(286, 185);
+			this.m_gbDefaultFileAction.Location = new System.Drawing.Point(286, 280);
 			this.m_gbDefaultFileAction.Name = "m_gbDefaultFileAction";
 			this.m_gbDefaultFileAction.Size = new System.Drawing.Size(260, 90);
-			this.m_gbDefaultFileAction.TabIndex = 14;
+			this.m_gbDefaultFileAction.TabIndex = 21;
 			this.m_gbDefaultFileAction.TabStop = false;
 			this.m_gbDefaultFileAction.Text = "Default File Action";
 			// 
@@ -296,17 +312,169 @@ namespace MP3Player
 			this.m_chkShowPlaylistIndexInCompactMode.Text = "Show Playlist Index In Compact Mode";
 			this.m_chkShowPlaylistIndexInCompactMode.UseVisualStyleBackColor = true;
 			// 
+			// m_grpToastScreen
+			// 
+			this.m_grpToastScreen.Controls.Add(this.m_rbAny);
+			this.m_grpToastScreen.Controls.Add(this.m_rbCurrent);
+			this.m_grpToastScreen.Controls.Add(this.m_rbPrimary);
+			this.m_grpToastScreen.Location = new System.Drawing.Point(12, 203);
+			this.m_grpToastScreen.Name = "m_grpToastScreen";
+			this.m_grpToastScreen.Size = new System.Drawing.Size(260, 71);
+			this.m_grpToastScreen.TabIndex = 18;
+			this.m_grpToastScreen.TabStop = false;
+			this.m_grpToastScreen.Text = "Toast Notification Screen";
+			// 
+			// m_rbAny
+			// 
+			this.m_rbAny.AutoSize = true;
+			this.m_rbAny.Location = new System.Drawing.Point(20, 42);
+			this.m_rbAny.Name = "m_rbAny";
+			this.m_rbAny.Size = new System.Drawing.Size(88, 17);
+			this.m_rbAny.TabIndex = 2;
+			this.m_rbAny.TabStop = true;
+			this.m_rbAny.Text = "From Position";
+			this.m_rbAny.UseVisualStyleBackColor = true;
+			// 
+			// m_rbCurrent
+			// 
+			this.m_rbCurrent.AutoSize = true;
+			this.m_rbCurrent.Location = new System.Drawing.Point(138, 19);
+			this.m_rbCurrent.Name = "m_rbCurrent";
+			this.m_rbCurrent.Size = new System.Drawing.Size(59, 17);
+			this.m_rbCurrent.TabIndex = 1;
+			this.m_rbCurrent.TabStop = true;
+			this.m_rbCurrent.Text = "Current";
+			this.m_rbCurrent.UseVisualStyleBackColor = true;
+			// 
+			// m_rbPrimary
+			// 
+			this.m_rbPrimary.AutoSize = true;
+			this.m_rbPrimary.Location = new System.Drawing.Point(20, 19);
+			this.m_rbPrimary.Name = "m_rbPrimary";
+			this.m_rbPrimary.Size = new System.Drawing.Size(59, 17);
+			this.m_rbPrimary.TabIndex = 0;
+			this.m_rbPrimary.TabStop = true;
+			this.m_rbPrimary.Text = "Primary";
+			this.m_rbPrimary.UseVisualStyleBackColor = true;
+			// 
+			// m_grpToastPosition
+			// 
+			this.m_grpToastPosition.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+			this.m_grpToastPosition.Controls.Add(this.m_rbLowerRight);
+			this.m_grpToastPosition.Controls.Add(this.m_rbUpperRight);
+			this.m_grpToastPosition.Controls.Add(this.m_rbLowerLeft);
+			this.m_grpToastPosition.Controls.Add(this.m_rbUpperLeft);
+			this.m_grpToastPosition.Location = new System.Drawing.Point(286, 203);
+			this.m_grpToastPosition.Name = "m_grpToastPosition";
+			this.m_grpToastPosition.Size = new System.Drawing.Size(260, 71);
+			this.m_grpToastPosition.TabIndex = 19;
+			this.m_grpToastPosition.TabStop = false;
+			this.m_grpToastPosition.Text = "Toast Notification Position";
+			// 
+			// m_rbUpperRight
+			// 
+			this.m_rbUpperRight.AutoSize = true;
+			this.m_rbUpperRight.Location = new System.Drawing.Point(122, 19);
+			this.m_rbUpperRight.Name = "m_rbUpperRight";
+			this.m_rbUpperRight.Size = new System.Drawing.Size(82, 17);
+			this.m_rbUpperRight.TabIndex = 1;
+			this.m_rbUpperRight.TabStop = true;
+			this.m_rbUpperRight.Text = "Upper Right";
+			this.m_rbUpperRight.UseVisualStyleBackColor = true;
+			// 
+			// m_rbLowerLeft
+			// 
+			this.m_rbLowerLeft.AutoSize = true;
+			this.m_rbLowerLeft.Location = new System.Drawing.Point(20, 42);
+			this.m_rbLowerLeft.Name = "m_rbLowerLeft";
+			this.m_rbLowerLeft.Size = new System.Drawing.Size(75, 17);
+			this.m_rbLowerLeft.TabIndex = 2;
+			this.m_rbLowerLeft.TabStop = true;
+			this.m_rbLowerLeft.Text = "Lower Left";
+			this.m_rbLowerLeft.UseVisualStyleBackColor = true;
+			// 
+			// m_rbUpperLeft
+			// 
+			this.m_rbUpperLeft.AutoSize = true;
+			this.m_rbUpperLeft.Location = new System.Drawing.Point(20, 19);
+			this.m_rbUpperLeft.Name = "m_rbUpperLeft";
+			this.m_rbUpperLeft.Size = new System.Drawing.Size(75, 17);
+			this.m_rbUpperLeft.TabIndex = 0;
+			this.m_rbUpperLeft.TabStop = true;
+			this.m_rbUpperLeft.Text = "Upper Left";
+			this.m_rbUpperLeft.UseVisualStyleBackColor = true;
+			// 
+			// m_rbLowerRight
+			// 
+			this.m_rbLowerRight.AutoSize = true;
+			this.m_rbLowerRight.Location = new System.Drawing.Point(122, 42);
+			this.m_rbLowerRight.Name = "m_rbLowerRight";
+			this.m_rbLowerRight.Size = new System.Drawing.Size(82, 17);
+			this.m_rbLowerRight.TabIndex = 3;
+			this.m_rbLowerRight.TabStop = true;
+			this.m_rbLowerRight.Text = "Lower Right";
+			this.m_rbLowerRight.UseVisualStyleBackColor = true;
+			// 
+			// m_chkShowToastNotifications
+			// 
+			this.m_chkShowToastNotifications.AutoSize = true;
+			this.m_chkShowToastNotifications.Location = new System.Drawing.Point(12, 173);
+			this.m_chkShowToastNotifications.Name = "m_chkShowToastNotifications";
+			this.m_chkShowToastNotifications.Size = new System.Drawing.Size(144, 17);
+			this.m_chkShowToastNotifications.TabIndex = 13;
+			this.m_chkShowToastNotifications.Text = "Show Toast Notifications";
+			this.m_chkShowToastNotifications.UseVisualStyleBackColor = true;
+			// 
+			// m_txtToastSize
+			// 
+			this.m_txtToastSize.Location = new System.Drawing.Point(162, 171);
+			this.m_txtToastSize.Name = "m_txtToastSize";
+			this.m_txtToastSize.Size = new System.Drawing.Size(55, 20);
+			this.m_txtToastSize.TabIndex = 14;
+			// 
+			// m_lblPixelsWide
+			// 
+			this.m_lblPixelsWide.AutoSize = true;
+			this.m_lblPixelsWide.Location = new System.Drawing.Point(223, 174);
+			this.m_lblPixelsWide.Name = "m_lblPixelsWide";
+			this.m_lblPixelsWide.Size = new System.Drawing.Size(80, 13);
+			this.m_lblPixelsWide.TabIndex = 15;
+			this.m_lblPixelsWide.Text = "Pixels Wide For";
+			// 
+			// m_txtToastDuration
+			// 
+			this.m_txtToastDuration.Location = new System.Drawing.Point(309, 171);
+			this.m_txtToastDuration.Name = "m_txtToastDuration";
+			this.m_txtToastDuration.Size = new System.Drawing.Size(55, 20);
+			this.m_txtToastDuration.TabIndex = 16;
+			// 
+			// m_lblSeconds
+			// 
+			this.m_lblSeconds.AutoSize = true;
+			this.m_lblSeconds.Location = new System.Drawing.Point(370, 174);
+			this.m_lblSeconds.Name = "m_lblSeconds";
+			this.m_lblSeconds.Size = new System.Drawing.Size(49, 13);
+			this.m_lblSeconds.TabIndex = 17;
+			this.m_lblSeconds.Text = "Seconds";
+			// 
 			// FrmSettings
 			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.CancelButton = this.m_btnCancel;
-			this.ClientSize = new System.Drawing.Size(558, 321);
+			this.ClientSize = new System.Drawing.Size(558, 417);
+			this.Controls.Add(this.m_lblSeconds);
+			this.Controls.Add(this.m_lblPixelsWide);
+			this.Controls.Add(this.m_txtToastDuration);
+			this.Controls.Add(this.m_txtToastSize);
+			this.Controls.Add(this.m_grpToastPosition);
 			this.Controls.Add(this.m_gbDefaultFileAction);
+			this.Controls.Add(this.m_grpToastScreen);
 			this.Controls.Add(this.m_grpDefaultAction);
 			this.Controls.Add(this.m_txtDefaultPlaylistFile);
 			this.Controls.Add(this.m_btnCancel);
 			this.Controls.Add(this.m_btnSave);
+			this.Controls.Add(this.m_chkShowToastNotifications);
 			this.Controls.Add(this.m_chkRememberPlaylist);
 			this.Controls.Add(this.m_chkIgnoreTheSort);
 			this.Controls.Add(this.m_chkRetainTimestamp);
@@ -328,6 +496,10 @@ namespace MP3Player
 			this.m_grpDefaultAction.PerformLayout();
 			this.m_gbDefaultFileAction.ResumeLayout(false);
 			this.m_gbDefaultFileAction.PerformLayout();
+			this.m_grpToastScreen.ResumeLayout(false);
+			this.m_grpToastScreen.PerformLayout();
+			this.m_grpToastPosition.ResumeLayout(false);
+			this.m_grpToastPosition.PerformLayout();
 			this.ResumeLayout(false);
 			this.PerformLayout();
 
@@ -358,5 +530,19 @@ namespace MP3Player
 		private System.Windows.Forms.RadioButton m_rbPlayFile;
 		private System.Windows.Forms.RadioButton m_rbEnqueueFile;
 		private System.Windows.Forms.CheckBox m_chkShowPlaylistIndexInCompactMode;
+		private System.Windows.Forms.GroupBox m_grpToastScreen;
+		private System.Windows.Forms.RadioButton m_rbAny;
+		private System.Windows.Forms.RadioButton m_rbCurrent;
+		private System.Windows.Forms.RadioButton m_rbPrimary;
+		private System.Windows.Forms.GroupBox m_grpToastPosition;
+		private System.Windows.Forms.RadioButton m_rbUpperRight;
+		private System.Windows.Forms.RadioButton m_rbLowerLeft;
+		private System.Windows.Forms.RadioButton m_rbUpperLeft;
+		private System.Windows.Forms.RadioButton m_rbLowerRight;
+		private System.Windows.Forms.CheckBox m_chkShowToastNotifications;
+		private System.Windows.Forms.TextBox m_txtToastSize;
+		private System.Windows.Forms.Label m_lblPixelsWide;
+		private System.Windows.Forms.TextBox m_txtToastDuration;
+		private System.Windows.Forms.Label m_lblSeconds;
 	}
 }

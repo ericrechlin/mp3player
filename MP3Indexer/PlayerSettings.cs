@@ -94,6 +94,41 @@ namespace MP3Player
 			set { m_bShowPlaylistIndexInCompactMode = value; }
 		}
 
+		private bool m_bShowToastNotifications = true;
+		public bool ShowToastNotifications
+		{
+			get { return m_bShowToastNotifications; }
+			set { m_bShowToastNotifications = value; }
+		}
+
+		private int m_nToastSize = 200;
+		public int ToastSize
+		{
+			get { return m_nToastSize; }
+			set { m_nToastSize = value; }
+		}
+
+		private int m_nToastDuration = 5;
+		public int ToastDuration
+		{
+			get { return m_nToastDuration; }
+			set { m_nToastDuration = value; }
+		}
+
+		private string m_sToastScreen = PlayerSettings.Screens.Current;
+		public string ToastScreen
+		{
+			get { return m_sToastScreen; }
+			set { m_sToastScreen = value; }
+		}
+
+		private string m_sToastLocation = PlayerSettings.Corners.LowerRight;
+		public string ToastLocation
+		{
+			get { return m_sToastLocation; }
+			set { m_sToastLocation = value; }
+		}
+
 		private string m_sDefaultLibraryAction = PlayerSettings.Actions.Enqueue;
 		public string DefaultLibraryAction
 		{
@@ -190,6 +225,21 @@ namespace MP3Player
 			public const string Replace = "replace";
 			public const string Play = "play";
 			public const string Enqueue = "enqueue";
+		}
+
+		public static class Screens
+		{
+			public const string Current = "current";
+			public const string Primary = "primary";
+			public const string Any = "any";
+		}
+
+		public static class Corners
+		{
+			public const string UpperLeft = "upper-left";
+			public const string UpperRight = "upper-right";
+			public const string LowerLeft = "lower-left";
+			public const string LowerRight = "lower-right";
 		}
 
 		/// <summary>

@@ -138,7 +138,7 @@ namespace MP3Player
 			// m_chYear
 			// 
 			this.m_chYear.Text = "Year";
-			this.m_chYear.Width = 40;
+			this.m_chYear.Width = 44;
 			// 
 			// m_chBitrate
 			// 
@@ -301,7 +301,7 @@ namespace MP3Player
 			// m_chYearPlaylist
 			// 
 			this.m_chYearPlaylist.Text = "Year";
-			this.m_chYearPlaylist.Width = 40;
+			this.m_chYearPlaylist.Width = 44;
 			// 
 			// m_chBitratePlaylist
 			// 

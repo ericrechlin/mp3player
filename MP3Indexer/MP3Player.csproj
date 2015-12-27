@@ -97,6 +97,12 @@
     <Compile Include="FrmSettings.Designer.cs">
       <DependentUpon>FrmSettings.cs</DependentUpon>
     </Compile>
+    <Compile Include="FrmToastNotification.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmToastNotification.Designer.cs">
+      <DependentUpon>FrmToastNotification.cs</DependentUpon>
+    </Compile>
     <Compile Include="FrmVolumePopUp.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -144,6 +150,10 @@
     <EmbeddedResource Include="FrmSettings.resx">
       <SubType>Designer</SubType>
       <DependentUpon>FrmSettings.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmToastNotification.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>FrmToastNotification.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="FrmVolumePopUp.resx">
       <SubType>Designer</SubType>
