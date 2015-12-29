@@ -94,13 +94,6 @@ namespace MP3Player
 			set { m_sAlbumArtist = value; }
 		}
 
-		private string m_sPerformer;
-		public string Performer
-		{
-			get { return m_sPerformer; }
-			set { m_sPerformer = value; }
-		}
-
 		private string m_sComments;
 		public string Comments
 		{
@@ -185,7 +178,120 @@ namespace MP3Player
 			set { m_bFlagged = value; }
 		}
 
+		private LAMETag m_oLAME = null;
+		public LAMETag LAME
+		{
+			get { return m_oLAME; }
+			set { m_oLAME = value; }
+		}
+
+		public class LAMETag
+		{
+			private string m_sVersion;
+			public string Version
+			{
+				get { return m_sVersion; }
+				set { m_sVersion = value; }
+			}
+
+			private int m_nV;
+			public int V
+			{
+				get { return m_nV; }
+				set { m_nV = value; }
+			}
+
+			private int m_nQ;
+			public int Q
+			{
+				get { return m_nQ; }
+				set { m_nQ = value; }
+			}
+
+			private int m_nRev;
+			public int Rev
+			{
+				get { return m_nRev; }
+				set { m_nRev = value; }
+			}
+
+			private string m_sVBRMethod;
+			public string VBRMethod
+			{
+				get { return m_sVBRMethod; }
+				set { m_sVBRMethod = value; }
+			}
+
+			private string m_sLowPass;
+			public string LowPass
+			{
+				get { return m_sLowPass; }
+				set { m_sLowPass = value; }
+			}
+
+			private int m_nBitRateABRMinVBR;
+			public int BitRateABRMinVBR
+			{
+				get { return m_nBitRateABRMinVBR; }
+				set { m_nBitRateABRMinVBR = value; }
+			}
+
+			private int m_nNoiseShapingMode;
+			public int NoiseShapingMode
+			{
+				get { return m_nNoiseShapingMode; }
+				set { m_nNoiseShapingMode = value; }
+			}
+
+			private string m_sStereoMode;
+			public string StereoMode
+			{
+				get { return m_sStereoMode; }
+				set { m_sStereoMode = value; }
+			}
+
+			private double m_dGain;
+			public double Gain
+			{
+				get { return m_dGain; }
+				set { m_dGain = value; }
+			}
+
+			private string m_sSurroundMode;
+			public string SurroundMode
+			{
+				get { return m_sSurroundMode; }
+				set { m_sSurroundMode = value; }
+			}
+
+		}
+
 		#endregion Extended Properties
+
+		#region Special Properties
+
+		private string m_sOriginalArtist;
+		public string OriginalArtist
+		{
+			get { return m_sOriginalArtist; }
+			set { m_sOriginalArtist = value; }
+		}
+
+		private string m_sPublisher;
+		public string Publisher
+		{
+			get { return m_sPublisher; }
+			set { m_sPublisher = value; }
+		}
+
+		private string m_sEncodedBy;
+		public string EncodedBy
+		{
+			get { return m_sEncodedBy; }
+			set { m_sEncodedBy = value; }
+		}
+
+		#endregion Special Properties
 
 		private string m_sError = string.Empty;
 		public string Error

@@ -1088,6 +1088,16 @@ namespace MP3Player
 
 			pb.Image = MediaUtil.ShrinkToFit(this.CurrentPlayer.Image, pb.Width, pb.Height);
 
+			if (pb.Image.Width < pb.Width)
+			{
+				pb.Width = pb.Image.Width;
+			}
+
+			if (pb.Image.Height < pb.Height)
+			{
+				pb.Height = pb.Image.Height;
+			}
+
 			// Put it in the lower right corner
 			Point p = new Point(pb.Width > this.ClientSize.Width ? 0 : this.ClientSize.Width - pb.Width,
 				pb.Height > this.ClientSize.Height ? 0 : this.ClientSize.Height - pb.Height);

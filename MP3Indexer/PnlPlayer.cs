@@ -193,6 +193,9 @@ namespace MP3Player
 				m_media.SetVolume(m_trkVolume.Value);
 				m_media.SetBalance(m_trkBalance.Value);
 
+				m_btnShowFolder.Enabled = true;
+				m_imgCurrent = MediaUtil.GetImageForFile(sPath);
+
 				if (bAutoStart)
 				{
 					m_btnPlay_Click(null, null);
@@ -204,9 +207,6 @@ namespace MP3Player
 					m_btnStop.Enabled = true;
 					m_btnStop.BackgroundImage = global::MP3Player.Properties.Resources.stop_bw;
 				}
-
-				m_btnShowFolder.Enabled = true;
-				m_imgCurrent = MediaUtil.GetImageForFile(sPath);
 
 				if (m_imgCurrent != null)
 				{
@@ -357,8 +357,15 @@ namespace MP3Player
 					frm.Location = new Point(nRightmost - nInset, nBottommost - nInset);
 				}
 
+				bool bMainFormIsActive = WindowsShell.ApplicationIsActivated();
+				Form frmActive = Form.ActiveForm;
 				frm.Show();
 				frm.TopMost = true;
+
+				if (bMainFormIsActive)
+				{
+					frmActive.Activate();
+				}
 			}
 
 			OnPlaying(new EventArgs());

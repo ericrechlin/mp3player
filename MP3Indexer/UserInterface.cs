@@ -257,6 +257,32 @@ namespace MP3Player
 		[DllImport("user32.dll")]
 		public static extern int RegisterWindowMessage(string message);
 
+		[DllImport("user32.dll", CharSet = CharSet.Auto, ExactSpelling = true)]
+		private static extern IntPtr GetForegroundWindow();
+
+		[DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+		private static extern int GetWindowThreadProcessId(IntPtr handle, out int processId);
+
+		/// <summary>
+		/// Returns whether one of the windows in this application is currently the focused window in the system.
+		/// </summary>
+		/// <returns></returns>
+		public static bool ApplicationIsActivated()
+		{
+			IntPtr nActivatedHandle = GetForegroundWindow();
+			if (nActivatedHandle == IntPtr.Zero)
+			{
+				// No window is currently activated
+				return false;
+			}
+
+			int nProcId = System.Diagnostics.Process.GetCurrentProcess().Id;
+			int nActiveProcId;
+			GetWindowThreadProcessId(nActivatedHandle, out nActiveProcId);
+
+			return nActiveProcId == nProcId;
+		}
+
 		private static int keyId;
 		public static void RegisterHotKey(Form f, Keys key)
 		{

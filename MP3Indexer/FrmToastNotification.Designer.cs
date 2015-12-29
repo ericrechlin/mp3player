@@ -62,6 +62,7 @@ namespace MP3Player
 			// 
 			this.m_lblTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_lblTitle.AutoEllipsis = true;
 			this.m_lblTitle.Location = new System.Drawing.Point(0, 35);
 			this.m_lblTitle.Name = "m_lblTitle";
 			this.m_lblTitle.Size = new System.Drawing.Size(200, 15);
@@ -72,6 +73,7 @@ namespace MP3Player
 			// m_lblAlbum
 			// 
 			this.m_lblAlbum.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+			this.m_lblAlbum.AutoEllipsis = true;
 			this.m_lblAlbum.Location = new System.Drawing.Point(0, 20);
 			this.m_lblAlbum.Name = "m_lblAlbum";
 			this.m_lblAlbum.Size = new System.Drawing.Size(200, 15);
@@ -83,6 +85,7 @@ namespace MP3Player
 			// 
 			this.m_lblArtist.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_lblArtist.AutoEllipsis = true;
 			this.m_lblArtist.Location = new System.Drawing.Point(0, 4);
 			this.m_lblArtist.Name = "m_lblArtist";
 			this.m_lblArtist.Size = new System.Drawing.Size(200, 15);

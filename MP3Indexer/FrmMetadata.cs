@@ -50,7 +50,9 @@ namespace MP3Player
 			m_txtArtist.Text = m_trackInfo.Artist;
 			m_txtAlbum.Text = m_trackInfo.Album;
 			m_txtAlbumArtist.Text = m_trackInfo.AlbumArtist;
-			m_txtPerformer.Text = m_trackInfo.Performer;
+			m_txtOriginalArtist.Text = m_trackInfo.OriginalArtist;
+			m_txtEncodedBy.Text = m_trackInfo.EncodedBy;
+			m_txtPublisher.Text = m_trackInfo.Publisher;
 			m_txtYear.Text = Convert.ToString(m_trackInfo.Year);
 			m_txtTrack.Text = Convert.ToString(m_trackInfo.TrackNo);
 			m_txtTrackCount.Text = Convert.ToString(m_trackInfo.TrackCount);
@@ -64,6 +66,9 @@ namespace MP3Player
 			m_txtTimestamp.Text = m_trackInfo.Timestamp.ToString("d") + " " + m_trackInfo.Timestamp.ToString("T");
 			m_txtFileSize.Text = m_trackInfo.Size.ToString("#,###");
 			m_txtRename.Text = Path.GetFileName(m_trackInfo.File);
+
+			m_btnSaveArt.Enabled = (m_imgCurrent != null);
+			m_btnRemoveArt.Enabled = (m_imgCurrent != null);
 
 			if (m_trackInfo.Duration.HasValue)
 			{
@@ -82,6 +87,41 @@ namespace MP3Player
 			if (nPlays > 0)
 			{
 				m_txtLastPlayed.Text = dtLastPlayed.ToString();
+			}
+
+			if (m_trackInfo.LAME != null)
+			{
+				// Format the "LAME3.92 " or whatever string as "LAME 3.92"
+				m_txtEncoder.Text = m_trackInfo.LAME.Version.Substring(0, 4) + " " + m_trackInfo.LAME.Version.Substring(4).Trim() + ", V=" + m_trackInfo.LAME.V + ", q=" + m_trackInfo.LAME.Q;
+				m_txtSurround.Text = m_trackInfo.LAME.SurroundMode;
+				m_txtStereo.Text = m_trackInfo.LAME.StereoMode;
+				m_txtCutoff.Text = m_trackInfo.LAME.LowPass;
+
+				if (m_trackInfo.LAME.Gain != 0)
+				{
+					m_txtStereo.Text += ", gain " + m_trackInfo.LAME.Gain + " dB";
+				}
+
+				m_txtBitRateLAME.Text = m_trackInfo.LAME.VBRMethod;
+
+				if (m_trackInfo.LAME.BitRateABRMinVBR > 0)
+				{
+					string sRate = (m_trackInfo.LAME.BitRateABRMinVBR > 254) ? ">255" : m_trackInfo.LAME.BitRateABRMinVBR.ToString() + " kbps";
+					if (m_trackInfo.LAME.VBRMethod.Contains("ABR"))
+					{
+						m_txtBitRateLAME.Text += ", avg " + sRate;
+					}
+					else
+					{
+						m_txtBitRateLAME.Text += ", min " + sRate;
+					}
+				}
+
+				m_grpLAME.Visible = true;
+			}
+			else
+			{
+				m_grpLAME.Visible = false;
 			}
 
 			m_pbAlbumArt_SizeChanged(null, null);
@@ -355,10 +395,11 @@ namespace MP3Player
 				m_trackInfo.Artist = m_txtArtist.Text;
 				m_trackInfo.Album = m_txtAlbum.Text;
 				m_trackInfo.AlbumArtist = m_txtAlbumArtist.Text;
-				m_trackInfo.Performer = m_txtPerformer.Text;
+				m_trackInfo.OriginalArtist = m_txtOriginalArtist.Text;
+				m_trackInfo.EncodedBy = m_txtEncodedBy.Text;
+				m_trackInfo.Publisher = m_txtPublisher.Text;
 				m_trackInfo.Genre = m_cbxGenre.Text;
 				m_trackInfo.Comments = m_txtComments.Text;
-				//m_trackInfo.AlbumArt = m_imgCurrent;
 
 				int nYear;
 				if (Int32.TryParse(m_txtYear.Text, out nYear))
@@ -523,6 +564,170 @@ namespace MP3Player
 			if (this.WindowState != FormWindowState.Maximized)
 			{
 				MediaUtil.Settings.DefaultMetadataSize = this.Size;
+			}
+		}
+
+		/// <summary>
+		/// Saves the artwork for the opened media file to a file.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_btnSaveArt_Click(object sender, EventArgs e)
+		{
+			string sType = MediaUtil.GetImageMIMETypeForFile(m_trackInfo.File);
+			SaveFileDialog sfd = new SaveFileDialog();
+			switch (sType)
+			{
+				case "image/jpeg":
+					sfd.Filter = "JPEG Image (*.jpg)|*.jpg|All Files (*.*)|*.*";
+					break;
+				case "image/png":
+					sfd.Filter = "PNG Image (*.png)|*.png|All Files (*.*)|*.*";
+					break;
+				case "image/gif":
+					sfd.Filter = "GIF Image (*.gif)|*.gif|All Files (*.*)|*.*";
+					break;
+				case "image/bmp":
+					sfd.Filter = "BMP Image (*.bmp)|*.bmp|All Files (*.*)|*.*";
+					break;
+				default:
+					sfd.Filter = "All Files (*.*)|*.*";
+					break;
+			}
+			sfd.RestoreDirectory = true;
+			
+			if (sfd.ShowDialog() == DialogResult.OK)
+			{
+				if (!MediaUtil.SaveImageFromFile(m_trackInfo.File, sfd.FileName))
+				{
+					FrmLibraryMaint.PublishErrors();
+				}
+			}
+		}
+
+		/// <summary>
+		/// Removes all artwork from the opened media file.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_btnRemoveArt_Click(object sender, EventArgs e)
+		{
+			if (MessageBox.Show("Are you sure you want to remove all album art from this media file?", "Question", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+			{
+				if (MediaUtil.RemoveImagesFromFile(m_trackInfo.File))
+				{
+					m_imgCurrent = null;
+					m_trackInfo.AlbumArt = null;
+					m_pbAlbumArt_SizeChanged(null, null);
+					m_btnSaveArt.Enabled = false;
+					m_btnRemoveArt.Enabled = false;
+				}
+				else
+				{
+					FrmLibraryMaint.PublishErrors();
+				}
+			}
+		}
+
+		/// <summary>
+		/// Allows the user to pick an image file and loads it into the media file as the first album art image.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_btnLoadArt_Click(object sender, EventArgs e)
+		{
+			OpenFileDialog ofd = new OpenFileDialog();
+			ofd.Filter = "JPEG Image (*.jpg; *.jpeg)|*.jpg;*.jpeg|PNG Image (*.png)|*.png|GIF Image (*.gif)|*.gif|BMP Image (*.bmp)|*.bmp|All Files (*.*)|*.*";
+			ofd.RestoreDirectory = true;
+
+			if (ofd.ShowDialog() == DialogResult.OK)
+			{
+				if (MediaUtil.SetImageForFile(m_trackInfo.File, ofd.FileName))
+				{
+					m_trackInfo.AlbumArt = MediaUtil.GetImageForFile(m_trackInfo.File);
+					m_imgCurrent = m_trackInfo.AlbumArt;
+					m_pbAlbumArt_SizeChanged(null, null);
+					m_btnSaveArt.Enabled = true;
+					m_btnRemoveArt.Enabled = true;
+				}
+				else
+				{
+					FrmLibraryMaint.PublishErrors();
+				}
+			}
+		}
+
+		/// <summary>
+		/// Allow files to be dropped onto the album art tab.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_tbpAlbumArt_DragEnter(object sender, DragEventArgs e)
+		{
+			if (e.Data.GetDataPresent(DataFormats.FileDrop) || e.Data.GetDataPresent("System.String"))
+			{
+				e.Effect = DragDropEffects.Copy;
+			}
+		}
+
+		/// <summary>
+		/// Sets the album art to the first file dropped onto the album art tab.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_tbpAlbumArt_DragDrop(object sender, DragEventArgs e)
+		{
+			if (e.Data.GetDataPresent("System.String"))
+			{
+				// We have a dropped image from a web browser
+				string sURL = (string)e.Data.GetData("System.String");
+				string sTempFile = m_trackInfo.File + ".ImageFile";
+
+				try
+				{
+					this.UseWaitCursor = true;
+					using (System.Net.WebClient client = new System.Net.WebClient())
+					{
+						client.DownloadFile(sURL, sTempFile);
+					}
+					this.UseWaitCursor = false;
+
+					if (MediaUtil.SetImageForFile(m_trackInfo.File, sTempFile))
+					{
+						m_trackInfo.AlbumArt = MediaUtil.GetImageForFile(m_trackInfo.File);
+						m_imgCurrent = m_trackInfo.AlbumArt;
+						m_pbAlbumArt_SizeChanged(null, null);
+						m_btnSaveArt.Enabled = true;
+						m_btnRemoveArt.Enabled = true;
+					}
+					else
+					{
+						FrmLibraryMaint.PublishErrors();
+					}
+					File.Delete(sTempFile);
+				}
+				catch (Exception ex)
+				{
+					MediaLibrary.Errors.Add("Could not save image to file.  Make sure the file isn't open elsewhere.  Technical details:\r\n" + ex.Message);
+					FrmLibraryMaint.PublishErrors();
+				}
+			}
+			else if (e.Data.GetDataPresent(DataFormats.FileDrop))
+			{
+				// We have a dropped file
+				string[] asFilesToLoad = (string[])e.Data.GetData(DataFormats.FileDrop);
+				if (asFilesToLoad.Length > 0 && MediaUtil.SetImageForFile(m_trackInfo.File, asFilesToLoad[0]))
+				{
+					m_trackInfo.AlbumArt = MediaUtil.GetImageForFile(m_trackInfo.File);
+					m_imgCurrent = m_trackInfo.AlbumArt;
+					m_pbAlbumArt_SizeChanged(null, null);
+					m_btnSaveArt.Enabled = true;
+					m_btnRemoveArt.Enabled = true;
+				}
+				else
+				{
+					FrmLibraryMaint.PublishErrors();
+				}
 			}
 		}
 
