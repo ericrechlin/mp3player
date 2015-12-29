@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -8,7 +11,7 @@ namespace MP3Player
 	static class Program
 	{
 		// Use the file path as the mutex name so multiple copies can be run if placed in different paths
-		static Mutex mutex = new Mutex(true, System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName.Replace("\\", ":"));
+		static Mutex mutex = new Mutex(true, Process.GetCurrentProcess().MainModule.FileName.Replace("\\", ":"));
 
 		/// <summary>
 		/// The main entry point for the application.
@@ -16,6 +19,7 @@ namespace MP3Player
 		[STAThread]
 		static void Main(string[] asArgs)
 		{
+			Directory.SetCurrentDirectory(Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName));
 			MediaUtil.Settings.LoadSettings();
 			if (!MediaUtil.Settings.SingleInstance || mutex.WaitOne(TimeSpan.Zero, true))
 			{
@@ -27,7 +31,41 @@ namespace MP3Player
 			}
 			else
 			{
-				// Bring this window to the front of all open windows
+				// Handle parameters being passed to an existing instance
+				if (asArgs.Length > 0)
+				{
+					// Put one argument (each should be a file) per line
+					string sArgs = string.Join("\n", asArgs);
+					foreach (Process pList in Process.GetProcesses())
+					{
+						// Find the instance that is already running
+						if (pList.ProcessName == ("MP3Player") && pList.MainModule.FileName == Process.GetCurrentProcess().MainModule.FileName)
+						{
+							IntPtr hWnd = pList.MainWindowHandle;
+							if (hWnd != IntPtr.Zero)
+							{
+								// Prepare the IPC struct with the data to be sent.
+								WindowsShell.IPCStruct myStruct;
+								myStruct.Message = sArgs;
+
+								// Marshal the managed struct to a native block of memory.
+								int nStructSize = Marshal.SizeOf(myStruct);
+								IntPtr pMyStruct = Marshal.AllocHGlobal(nStructSize);
+								Marshal.StructureToPtr(myStruct, pMyStruct, true);
+
+								// Prepare the COPYDATASTRUCT struct for sending.
+								WindowsShell.COPYDATASTRUCT cds = new WindowsShell.COPYDATASTRUCT();
+								cds.cbData = nStructSize;
+								cds.lpData = pMyStruct;
+
+								// Send the parameters to the running instance
+								WindowsShell.SendMessage(hWnd, WindowsShell.WM_COPYDATA, IntPtr.Zero, ref cds);
+							}
+						}
+					}
+				}
+
+				// Bring the window to the front of all open windows
 				WindowsShell.PostMessage(
 					(IntPtr)WindowsShell.HWND_BROADCAST,
 					WindowsShell.WM_SHOWME,

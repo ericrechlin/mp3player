@@ -517,7 +517,19 @@ namespace MP3Player
 			{
 				ShowThisWindow();
 			}
+			else if (m.Msg == WindowsShell.WM_COPYDATA)
+			{
+				// Get the COPYDATASTRUCT struct from lParam.
+				WindowsShell.COPYDATASTRUCT cds = (WindowsShell.COPYDATASTRUCT)m.GetLParam(typeof(WindowsShell.COPYDATASTRUCT));
+				if (cds.cbData == Marshal.SizeOf(typeof(WindowsShell.IPCStruct)))
+				{
+					// Marshal the data from the unmanaged memory block to an IPCStruct managed struct.
+					WindowsShell.IPCStruct myStruct = (WindowsShell.IPCStruct)Marshal.PtrToStructure(cds.lpData, typeof(WindowsShell.IPCStruct));
 
+					string[] asArgs = myStruct.Message.Split('\n');
+					HandleCommandLineParameters(asArgs);
+				}
+			}
 			//if (m.Msg == WindowsShell.WM_DWMSENDICONICTHUMBNAIL)
 			//{
 			//    m_pbAlbumArt.Image = MediaUtil.ShrinkToFit(m_imgCurrent, m_pbAlbumArt.Width, m_pbAlbumArt.Height);
@@ -1278,6 +1290,11 @@ namespace MP3Player
 		/// <param name="asFiles"></param>
 		public void PerformDefaultFileOption(string[] asFiles)
 		{
+			PerformDefaultFileOption(asFiles, false);
+		}
+
+		public void PerformDefaultFileOption(string[] asFiles, bool bNeverAutoPlay)
+		{
 			if (asFiles.Length == 0)
 			{
 				return;
@@ -1291,7 +1308,7 @@ namespace MP3Player
 			ListViewItem item = AddFilesToPlaylist(asFiles, null);
 
 			// Start it playing unless we are only supposed to enqueue and something is already playing
-			if (item != null && !(MediaUtil.Settings.DefaultFileAction == PlayerSettings.Actions.Enqueue && this.CurrentPlayer.Media != null && this.CurrentPlayer.Media.IsPlaying))
+			if (!bNeverAutoPlay && item != null && !(MediaUtil.Settings.DefaultFileAction == PlayerSettings.Actions.Enqueue && this.CurrentPlayer.Media != null && this.CurrentPlayer.Media.IsPlaying))
 			{
 				this.CurrentPlayer.OpenMedia(item);
 			}
@@ -1663,42 +1680,29 @@ namespace MP3Player
 				}
 			}
 
-			if (m_asArgs.Length > 0)
-			{
-				List<ListViewItem> items = new List<ListViewItem>();
-				foreach (string sFile in m_asArgs)
-				{
-					if (File.Exists(sFile))
-					{
-						// Look up the ID3 tag info to make the list view item
-						TrackInfo t = MediaUtil.GetTrackInfoForFile(sFile);
-						t.RefreshedFromFile = true;
-
-						if (t.Error.Length > 0)
-						{
-							continue;
-						}
-
-						ListViewItem lvi = MediaUtil.GetPlaylistListViewItem(t);
-						items.Add(lvi);
-					}
-				}
-				m_lvPlaylist.Items.AddRange(items.ToArray());
-
-				// Reindex playlist
-				OnPlaylistChanged(new EventArgs());
-
-				if ((this.CurrentPlayer.Media == null || !this.CurrentPlayer.Media.IsPlaying) && m_lvPlaylist.Items.Count > 0)
-				{
-					this.CurrentPlayer.OpenMedia(m_lvPlaylist.Items[0]);
-				}
-
-				FrmLibraryMaint.PublishErrors();
-			}
-
 			if (MediaUtil.Settings.CompactMode)
 			{
 				m_btnCompact_Click(null, null);
+			}
+
+			HandleCommandLineParameters(m_asArgs);
+		}
+
+		private void HandleCommandLineParameters(string[] asArgs)
+		{
+			if (asArgs.Length > 0)
+			{
+				List<string> lsArgs = new List<string>();
+				lsArgs.AddRange(asArgs);
+				bool bEnqueue = false;
+				if (lsArgs.Contains("-enqueue"))
+				{
+					bEnqueue = true;
+					lsArgs.Remove("-enqueue");
+					asArgs = lsArgs.ToArray();
+				}
+
+				PerformDefaultFileOption(asArgs, bEnqueue);
 			}
 		}
 

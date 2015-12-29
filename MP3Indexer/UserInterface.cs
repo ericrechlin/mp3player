@@ -242,7 +242,7 @@ namespace MP3Player
 		public static int MOD_WIN = 0x8;
 		public static int WM_HOTKEY = 0x312;
 		//public static int WM_DWMSENDICONICTHUMBNAIL = 0x323;
-		public const int HWND_BROADCAST = 0xffff;
+		public static int HWND_BROADCAST = 0xffff;
 		public static readonly int WM_SHOWME = RegisterWindowMessage("WM_SHOWME");
 
 		[DllImport("user32.dll")]
@@ -262,6 +262,30 @@ namespace MP3Player
 
 		[DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
 		private static extern int GetWindowThreadProcessId(IntPtr handle, out int processId);
+
+		[DllImport("user32.dll", CharSet = CharSet.Auto)]
+		public static extern int SendMessage(IntPtr hwnd, int wMsg, IntPtr wParam, ref COPYDATASTRUCT lParam);
+
+		public const int WM_COPYDATA = 0x4a;
+
+		/// <summary>
+		/// The COPYDATASTRUCT structure contains data to be passed to another 
+		/// application by the WM_COPYDATA message. 
+		/// </summary>
+		[StructLayout(LayoutKind.Sequential)]
+		public struct COPYDATASTRUCT
+		{
+			public IntPtr dwData;
+			public int cbData;
+			public IntPtr lpData;
+		}
+
+		[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+		public struct IPCStruct
+		{
+			[MarshalAs(UnmanagedType.ByValTStr, SizeConst = 65000)]
+			public string Message;
+		}
 
 		/// <summary>
 		/// Returns whether one of the windows in this application is currently the focused window in the system.
