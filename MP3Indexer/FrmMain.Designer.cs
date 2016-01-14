@@ -64,12 +64,12 @@ namespace MP3Player
 			this.m_pnlLower = new System.Windows.Forms.Panel();
 			this.m_pnlUpper = new System.Windows.Forms.Panel();
 			this.m_pnlPlayers = new System.Windows.Forms.Panel();
+			this.m_pnlPlayer1 = new MP3Player.PnlPlayer();
 			this.m_lblPlaylistDetails = new System.Windows.Forms.Label();
 			this.m_btnMetadata = new System.Windows.Forms.Button();
 			this.m_btnCompact = new System.Windows.Forms.Button();
 			this.m_chkGenre = new System.Windows.Forms.CheckBox();
 			this.m_chkYear = new System.Windows.Forms.CheckBox();
-			this.m_pnlPlayer1 = new MP3Player.PnlPlayer();
 			this.m_pnlTracks.SuspendLayout();
 			this.m_pnlPlaylist.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this.m_pbAlbumArt)).BeginInit();
@@ -158,7 +158,7 @@ namespace MP3Player
 			// 
 			// m_btnSearch
 			// 
-			this.m_btnSearch.Location = new System.Drawing.Point(214, 54);
+			this.m_btnSearch.Location = new System.Drawing.Point(214, 55);
 			this.m_btnSearch.Name = "m_btnSearch";
 			this.m_btnSearch.Size = new System.Drawing.Size(75, 23);
 			this.m_btnSearch.TabIndex = 4;
@@ -399,6 +399,22 @@ namespace MP3Player
 			this.m_pnlPlayers.Size = new System.Drawing.Size(924, 145);
 			this.m_pnlPlayers.TabIndex = 3;
 			// 
+			// m_pnlPlayer1
+			// 
+			this.m_pnlPlayer1.AllowDrop = true;
+			this.m_pnlPlayer1.AutoSize = true;
+			this.m_pnlPlayer1.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+			this.m_pnlPlayer1.Balance = 500;
+			this.m_pnlPlayer1.Current = null;
+			this.m_pnlPlayer1.Dock = System.Windows.Forms.DockStyle.Fill;
+			this.m_pnlPlayer1.Location = new System.Drawing.Point(0, 0);
+			this.m_pnlPlayer1.MainForm = null;
+			this.m_pnlPlayer1.Muted = false;
+			this.m_pnlPlayer1.Name = "m_pnlPlayer1";
+			this.m_pnlPlayer1.Size = new System.Drawing.Size(924, 145);
+			this.m_pnlPlayer1.TabIndex = 12;
+			this.m_pnlPlayer1.Volume = 1000;
+			// 
 			// m_lblPlaylistDetails
 			// 
 			this.m_lblPlaylistDetails.AutoSize = true;
@@ -448,21 +464,6 @@ namespace MP3Player
 			this.m_chkYear.Text = "Year";
 			this.m_chkYear.UseVisualStyleBackColor = true;
 			this.m_chkYear.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.m_txtSearch_KeyPress);
-			// 
-			// m_pnlPlayer1
-			// 
-			this.m_pnlPlayer1.AllowDrop = true;
-			this.m_pnlPlayer1.AutoSize = true;
-			this.m_pnlPlayer1.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-			this.m_pnlPlayer1.Current = null;
-			this.m_pnlPlayer1.Dock = System.Windows.Forms.DockStyle.Fill;
-			this.m_pnlPlayer1.Location = new System.Drawing.Point(0, 0);
-			this.m_pnlPlayer1.MainForm = null;
-			this.m_pnlPlayer1.Muted = false;
-			this.m_pnlPlayer1.Name = "m_pnlPlayer1";
-			this.m_pnlPlayer1.Size = new System.Drawing.Size(924, 145);
-			this.m_pnlPlayer1.TabIndex = 12;
-			this.m_pnlPlayer1.Volume = 1000;
 			// 
 			// FrmMain
 			// 

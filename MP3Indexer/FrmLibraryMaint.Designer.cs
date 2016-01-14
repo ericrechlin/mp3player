@@ -76,6 +76,7 @@ namespace MP3Player
 			// m_lblDragAndDrop
 			// 
 			this.m_lblDragAndDrop.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+			this.m_lblDragAndDrop.AutoEllipsis = true;
 			this.m_lblDragAndDrop.Location = new System.Drawing.Point(15, 336);
 			this.m_lblDragAndDrop.Name = "m_lblDragAndDrop";
 			this.m_lblDragAndDrop.Size = new System.Drawing.Size(393, 19);
@@ -283,6 +284,7 @@ namespace MP3Player
 			this.Text = "Media Library Maintenance";
 			this.DragDrop += new System.Windows.Forms.DragEventHandler(this.FrmLibraryMaint_DragDrop);
 			this.DragEnter += new System.Windows.Forms.DragEventHandler(this.FrmLibraryMaint_DragEnter);
+			this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.FrmLibraryMaint_FormClosing);
 			this.m_grpAdd.ResumeLayout(false);
 			this.m_grpAdd.PerformLayout();
 			this.m_grpRemove.ResumeLayout(false);

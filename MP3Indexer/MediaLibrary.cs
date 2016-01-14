@@ -22,7 +22,7 @@ namespace MP3Player
 			{
 				if (m_connection.State != ConnectionState.Open)
 				{
-					Directory.SetCurrentDirectory(Path.GetDirectoryName(Application.ExecutablePath));
+					Directory.SetCurrentDirectory(Program.WorkingDirectory);
 					m_connection.Open();
 				}
 				return m_connection;
@@ -390,10 +390,9 @@ namespace MP3Player
 			foreach (string sFile in asFiles)
 			{
 				AddFileToLibrary(sFile, bValidate, bForceHashRecalc);
+				nCount++;
 				ProgressMonitorArgs e = new ProgressMonitorArgs(asFiles.Length, nCount, sFile);
 				userInterface.ShowProgress(System.Threading.Thread.CurrentThread, e);
-
-				nCount++;
 
 				if (nCount % 500 == 0)
 				{
@@ -410,6 +409,72 @@ namespace MP3Player
 		public static void RefreshLibraryForPath(IProgressMonitor userInterface, string sPath)
 		{
 			AddPathToLibrary(userInterface, sPath, false);
+		}
+
+		/// <summary>
+		/// Refreshes the library for the given path, adding new files, removing missing files, and refreshing ID3 tags.
+		/// Untested: New higher performance version
+		/// </summary>
+		/// <param name="sFile"></param>
+		public static void RefreshLibraryForPathNew(IProgressMonitor userInterface, string sPath)
+		{
+			// Get list of all files in path
+			string[] asFiles = Directory.GetFiles(sPath, "*.mp3", SearchOption.AllDirectories);
+
+			// Create temp table
+			string sSQL = "create temporary table TRACKS_TEMP (FILENAME VARCHAR(1000) PRIMARY KEY NOT NULL)";
+			ExecuteNonQuery(sSQL);
+
+			// Load files into temp table
+			foreach (string sFile in asFiles)
+			{
+				sSQL = "insert into TRACKS_TEMP (FILENAME) values (" + FormatSQL(sFile) + ")";
+				ExecuteNonQuery(sSQL);
+			}
+
+			// Join track database (where path matches given path) to temp table and remove files that aren't there
+			sSQL = "delete from TRACKS where FILENAME like " + FormatSQL(sPath + "%") + " and FILENAME not in (select FILENAME from TRACKS_TEMP)";
+			ExecuteNonQuery(sSQL);
+
+			// Refresh tags of remaining files in track database (where path matches given path)
+			int nCount = 0;
+			sSQL = "select FILENAME from TRACKS where FILENAME like " + FormatSQL(sPath + "%");
+			using (DbDataReader reader = ExecuteReader(sSQL))
+			{
+				while (reader.Read())
+				{
+					string sFile = reader["FILENAME"].ToString();
+					TrackInfo t = MediaUtil.GetTrackInfoForFile(sFile);
+					if (t.Error.Length == 0)
+					{
+						UpdateTrackInfo(t);
+					}
+					nCount++;
+					ProgressMonitorArgs e = new ProgressMonitorArgs(asFiles.Length, nCount, sFile);
+					userInterface.ShowProgress(System.Threading.Thread.CurrentThread, e);
+				}
+			}
+
+			// Join temp table to track database and remove from temp table anything that matches track database
+			sSQL = "delete from TRACKS_TEMP where FILENAME like " + FormatSQL(sPath + "%") + " and FILENAME in (select FILENAME from TRACKS)";
+			ExecuteNonQuery(sSQL);
+
+			// For each remaining record in the temp table, add the track to the database
+			sSQL = "select FILENAME from TRACKS_TEMP where FILENAME like " + FormatSQL(sPath + "%");
+			using (DbDataReader reader = ExecuteReader(sSQL))
+			{
+				while (reader.Read())
+				{
+					string sFile = reader["FILENAME"].ToString();
+					AddFileToLibrary(sFile, false, true);
+					nCount++;
+					ProgressMonitorArgs e = new ProgressMonitorArgs(asFiles.Length, nCount, sFile);
+					userInterface.ShowProgress(System.Threading.Thread.CurrentThread, e);
+				}
+			}
+
+			// Close connection, which will reopen automatically, to drop the temp table (can't call "drop table TRACKS_TEMP or it errors for no apparent reason)
+			Database.Close();
 		}
 
 		/// <summary>

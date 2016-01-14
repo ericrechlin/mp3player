@@ -17,7 +17,7 @@ namespace MP3Player
 			set { m_bSingleInstance = value; }
 		}
 
-		private bool m_bAlwaysOnTopCompact = false;
+		private bool m_bAlwaysOnTopCompact = true;
 		public bool AlwaysOnTopCompact
 		{
 			get { return m_bAlwaysOnTopCompact; }
@@ -73,6 +73,13 @@ namespace MP3Player
 			set { m_bTrackPlayCounts = value; }
 		}
 
+		private int m_nTrackPlayCountsPercent = 20;
+		public int TrackPlayCountsPercent
+		{
+			get { return m_nTrackPlayCountsPercent; }
+			set { m_nTrackPlayCountsPercent = value; }
+		}
+
 		private bool m_bRetainTimestamp = true;
 		public bool RetainTimestamp
 		{
@@ -87,7 +94,7 @@ namespace MP3Player
 			set { m_bIgnoreTheSort = value; }
 		}
 
-		private bool m_bShowPlaylistIndexInCompactMode = true;
+		private bool m_bShowPlaylistIndexInCompactMode = false;
 		public bool ShowPlaylistIndexInCompactMode
 		{
 			get { return m_bShowPlaylistIndexInCompactMode; }
@@ -192,6 +199,13 @@ namespace MP3Player
 			set { m_szDefaultFullSize = value; }
 		}
 
+		private int m_nPlaylistHeight = 200;
+		public int PlaylistHeight
+		{
+			get { return m_nPlaylistHeight; }
+			set { m_nPlaylistHeight = value; }
+		}
+
 		private Size m_szDefaultCompactSize = new Size(436, 20);
 		public Size DefaultCompactSize
 		{
@@ -248,6 +262,7 @@ namespace MP3Player
 		public void SaveSettings()
 		{
 			XmlSerializer serializer = new XmlSerializer(typeof(PlayerSettings));
+			Directory.SetCurrentDirectory(Program.WorkingDirectory);
 			using (TextWriter writer = new StreamWriter("config.xml"))
 			{
 				serializer.Serialize(writer, this);
@@ -259,6 +274,7 @@ namespace MP3Player
 		/// </summary>
 		public void LoadSettings()
 		{
+			Directory.SetCurrentDirectory(Program.WorkingDirectory);
 			if (File.Exists("config.xml"))
 			{
 				XmlSerializer deserializer = new XmlSerializer(typeof(PlayerSettings));

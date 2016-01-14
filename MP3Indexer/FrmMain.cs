@@ -1615,6 +1615,8 @@ namespace MP3Player
 			}
 
 			this.Size = MediaUtil.Settings.DefaultFullSize;
+			m_pnlPlaylist.Height = MediaUtil.Settings.PlaylistHeight;
+
 			this.ShowInTaskbar = MediaUtil.Settings.ShowInTaskbar;
 
 			if (MediaUtil.Settings.ShowInTray)
@@ -1765,7 +1767,7 @@ namespace MP3Player
 		/// <param name="e"></param>
 		private void FrmMain_FormClosing(object sender, FormClosingEventArgs e)
 		{
-			if (FrmLibraryMaint.ProgressCurrent != 0 || FrmLibraryMaint.ProgressMaximum != 1)
+			if (FrmLibraryMaint.ProgressCurrent != FrmLibraryMaint.ProgressMaximum)
 			{
 				DialogResult dr = MessageBox.Show("The library is currently loading data.  Quitting will stop this.  Are you sure you want to quit?", "Confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 				if (dr == DialogResult.No)
@@ -1781,6 +1783,7 @@ namespace MP3Player
 			{
 				// Haven't saved window size yet, so do it now
 				MediaUtil.Settings.DefaultFullSize = this.Size;
+				MediaUtil.Settings.PlaylistHeight = m_pnlPlaylist.Height;
 			}
 
 			if (this.CurrentPlayer.Current != null)

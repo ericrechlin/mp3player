@@ -325,6 +325,7 @@ namespace MP3Player
 			}
 
 			m_frmMain.RestoreFullWindow();
+			m_frmMain.ControlBox = true;
 			m_frmMain.TransparencyKey = Color.Empty;
 		}
 

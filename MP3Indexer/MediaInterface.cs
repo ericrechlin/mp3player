@@ -107,6 +107,7 @@ namespace MP3Player
 						byte[] buffer = new byte[nSize];
 						fs.Seek(file.InvariantStartPosition, SeekOrigin.Begin);
 						fs.Read(buffer, 0, nSize);
+						Directory.SetCurrentDirectory(Program.WorkingDirectory);
 						File.WriteAllBytes(m_sTempFile, buffer);
 					}
 					sCommand = "open \"" + m_sTempFile + "\" type mpegvideo alias " + m_sMediaName;
@@ -405,6 +406,7 @@ namespace MP3Player
 		{
 			SendCommand("close " + m_sMediaName);
 
+			Directory.SetCurrentDirectory(Program.WorkingDirectory);
 			if (File.Exists(m_sTempFile))
 			{
 				File.Delete(m_sTempFile);

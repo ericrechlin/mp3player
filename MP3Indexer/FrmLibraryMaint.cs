@@ -19,7 +19,7 @@ namespace MP3Player
 
 		private const string DefaultStatus = "Drag and drop files here to add them to the library";
 		public static string ProgressStatus = FrmLibraryMaint.DefaultStatus;
-		public static int ProgressMaximum = 1;
+		public static int ProgressMaximum = 0;
 		public static int ProgressCurrent = 0;
 
 		public FrmLibraryMaint(string sLastWhereClause)
@@ -61,6 +61,18 @@ namespace MP3Player
 				else
 				{
 					m_lblDragAndDrop.TextAlign = ContentAlignment.MiddleLeft;
+				}
+
+				// Enables or disables all the buttons that affect the library.
+				bool bEnable = FrmLibraryMaint.ProgressMaximum == FrmLibraryMaint.ProgressCurrent;
+				Button[] btns = new Button[] { m_btnAddToLibrary, m_btnDeleteAll, m_btnDeleteResults, m_btnRefreshHighlighted, m_btnRefreshLibrary,
+					m_btnRefreshTags, m_btnReloadHighlighted, m_btnReloadLibrary, m_btnRemoveHighlighted };
+				foreach (Button btn in btns)
+				{
+					if (!btn.IsDisposed)
+					{
+						btn.Enabled = bEnable;
+					}
 				}
 			}
 		}
@@ -106,10 +118,23 @@ namespace MP3Player
 
 			MediaLibrary.AddPath(m_txtPath.Text);
 
+			FrmMain.Worker.DoWork += new DoWorkEventHandler(AddToLibrary_DoWork);
+			FrmMain.Worker.RunWorkerCompleted += new RunWorkerCompletedEventHandler(Worker_RunWorkerCompleted);
+			FrmMain.Worker.RunWorkerAsync();
+			this.UseWaitCursor = false;
+		}
+
+		/// <summary>
+		/// Adds the path specified in the text box to the media library.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void AddToLibrary_DoWork(object sender, DoWorkEventArgs e)
+		{
 			m_nGroupNo = 1;
 			m_nGroups = 1;
 			MediaLibrary.AddPathToLibrary(this, m_txtPath.Text, false);
-			this.UseWaitCursor = false;
+			FrmMain.Worker.DoWork -= new DoWorkEventHandler(AddToLibrary_DoWork);
 			FrmLibraryMaint.PublishErrors();
 		}
 
@@ -137,11 +162,10 @@ namespace MP3Player
 			{
 				this.UseWaitCursor = true;
 				m_asFilesToLoad = (string[])e.Data.GetData(DataFormats.FileDrop);
-				FrmMain.Worker.DoWork += new DoWorkEventHandler(Worker_DoWorkDragDrop);
+				FrmMain.Worker.DoWork += new DoWorkEventHandler(DragDrop_DoWork);
 				FrmMain.Worker.RunWorkerCompleted += new RunWorkerCompletedEventHandler(Worker_RunWorkerCompleted);
 				FrmMain.Worker.RunWorkerAsync();
 				this.UseWaitCursor = false;
-				FrmLibraryMaint.PublishErrors();
 			}
 		}
 
@@ -150,7 +174,7 @@ namespace MP3Player
 		/// </summary>
 		/// <param name="sender"></param>
 		/// <param name="e"></param>
-		private void Worker_DoWorkDragDrop(object sender, DoWorkEventArgs e)
+		private void DragDrop_DoWork(object sender, DoWorkEventArgs e)
 		{
 			m_nGroups = m_asFilesToLoad.Length;
 			m_nGroupNo = 1;
@@ -167,8 +191,9 @@ namespace MP3Player
 
 				m_nGroupNo++;
 			}
-			FrmLibraryMaint.ProgressCurrent = 0;
-			FrmMain.Worker.DoWork -= new DoWorkEventHandler(Worker_DoWorkDragDrop);
+
+			FrmMain.Worker.DoWork -= new DoWorkEventHandler(DragDrop_DoWork);
+			FrmLibraryMaint.PublishErrors();
 		}
 
 		/// <summary>
@@ -295,16 +320,33 @@ namespace MP3Player
 			}
 
 			this.UseWaitCursor = true;
+			FrmMain.Worker.DoWork += new DoWorkEventHandler(RefreshLibrary_DoWork);
+			FrmMain.Worker.RunWorkerCompleted += new RunWorkerCompletedEventHandler(Worker_RunWorkerCompleted);
+			FrmMain.Worker.RunWorkerAsync();
+			this.UseWaitCursor = false;
+		}
+
+		/// <summary>
+		/// Refreshes the entire media library, adding new files, removing those that are missing, and refreshing tags (but not inspecting the audio data itself).
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void RefreshLibrary_DoWork(object sender, DoWorkEventArgs e)
+		{
 			m_nGroupNo = 1;
 			m_nGroups = m_lbxPaths.Items.Count;
 			foreach (string sPath in m_lbxPaths.Items)
 			{
-				MediaLibrary.RefreshLibraryForPath(this, sPath);
+				//OLD: MediaLibrary.RefreshLibraryForPath(this, sPath);
+				MediaLibrary.RefreshLibraryForPathNew(this, sPath);
 				m_nGroupNo++;
 			}
 
-			MediaLibrary.RemoveMissing(false);
-			this.UseWaitCursor = false;
+			// TODO: This isn't showing the progress yet
+			//OLD: MediaLibrary.RemoveMissing(false);
+			MediaLibrary.RefreshTagsAndRemoveMissingAdditionalTracks();
+
+			FrmMain.Worker.DoWork -= new DoWorkEventHandler(RefreshLibrary_DoWork);
 			FrmLibraryMaint.PublishErrors();
 		}
 
@@ -388,7 +430,7 @@ namespace MP3Player
 			List<string> asPathsToDelete = new List<string>();
 			foreach (string sPath in m_lbxPaths.SelectedItems)
 			{
-				MediaLibrary.DeleteLibrary("FILENAME like " + MediaLibrary.FormatSQL(sPath, true));
+				MediaLibrary.DeleteLibrary("where FILENAME like " + MediaLibrary.FormatSQL(sPath, true));
 				MediaLibrary.RemovePath(sPath);
 				asPathsToDelete.Add(sPath);
 			}
@@ -427,15 +469,29 @@ namespace MP3Player
 		}
 
 		/// <summary>
-		/// Resets the progress meter and restores the status text when a library job finishes running.
+		/// Restores the status text when a library job finishes running.
 		/// </summary>
 		/// <param name="sender"></param>
 		/// <param name="e"></param>
 		private void Worker_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
 		{
-			FrmLibraryMaint.ProgressCurrent = 0;
+			FrmLibraryMaint.ProgressCurrent = 1;
 			FrmLibraryMaint.ProgressMaximum = 1;
 			FrmLibraryMaint.ProgressStatus = FrmLibraryMaint.DefaultStatus;
+		}
+
+		/// <summary>
+		/// Resets the progress meter if it has already finished when the user closes the screen.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void FrmLibraryMaint_FormClosing(object sender, FormClosingEventArgs e)
+		{
+			if (FrmLibraryMaint.ProgressCurrent == FrmLibraryMaint.ProgressMaximum)
+			{
+				FrmLibraryMaint.ProgressCurrent = 0;
+				FrmLibraryMaint.ProgressMaximum = 0;
+			}
 		}
 
 		#region IProgressMonitor Members

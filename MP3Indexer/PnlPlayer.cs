@@ -107,53 +107,57 @@ namespace MP3Player
 		/// <returns></returns>
 		public bool OpenMedia(ListViewItem item, bool bAutoStart)
 		{
-			if (m_lviCurrent != null)
+			try
 			{
-				m_lviCurrent.Font = new Font(m_lviCurrent.Font.FontFamily, m_lviCurrent.Font.Size, FontStyle.Regular);
-			}
-
-			m_lviCurrent = item;
-			RefreshNextPreviousButtons();
-
-			m_trackInfo = item.Tag as TrackInfo;
-
-			string sPath = m_trackInfo.File;
-			if (m_trackInfo.Hash.Length == 0)
-			{
-				m_trackInfo = MediaUtil.GetTrackInfoForFile(sPath, false, true);
-				FrmLibraryMaint.PublishErrors();
-
-				m_trackInfo.RefreshedFromFile = true;
-				MediaUtil.RefreshPlaylistListViewItem(m_trackInfo, item);
-			}
-			else
-			{
-				// Cache the hash
-				string sHash = m_trackInfo.Hash;
-
-				if (!m_trackInfo.RefreshedFromFile)
+				if (m_media != null)
 				{
-					// We haven't yet refreshed the track info from the file, so do that now
-					m_trackInfo = MediaUtil.GetTrackInfoForFile(sPath);
+					if (m_media.IsPlaying)
+					{
+						Stop();
+					}
+					m_media.Dispose();
+				}
+
+				if (m_lviCurrent != null)
+				{
+					m_lviCurrent.Font = new Font(m_lviCurrent.Font.FontFamily, m_lviCurrent.Font.Size, FontStyle.Regular);
+				}
+
+				m_lviCurrent = item;
+				RefreshNextPreviousButtons();
+
+				m_trackInfo = item.Tag as TrackInfo;
+
+				string sPath = m_trackInfo.File;
+				if (m_trackInfo.Hash.Length == 0)
+				{
+					m_trackInfo = MediaUtil.GetTrackInfoForFile(sPath, false, true);
 					FrmLibraryMaint.PublishErrors();
 
 					m_trackInfo.RefreshedFromFile = true;
 					MediaUtil.RefreshPlaylistListViewItem(m_trackInfo, item);
 				}
-
-				// Restore the hash since it was lost by regenerating the TrackInfo
-				m_trackInfo.Hash = sHash;
-			}
-			m_lviCurrent.Font = new Font(m_lviCurrent.Font.FontFamily, m_lviCurrent.Font.Size, FontStyle.Bold);
-			m_txtFileName.Text = sPath;
-			m_gbxCurrentlyPlaying.Text = "Currently Playing Playlist Track " + m_lviCurrent.Text;
-
-			try
-			{
-				if (m_media != null)
+				else
 				{
-					m_media.Dispose();
+					// Cache the hash
+					string sHash = m_trackInfo.Hash;
+
+					if (!m_trackInfo.RefreshedFromFile)
+					{
+						// We haven't yet refreshed the track info from the file, so do that now
+						m_trackInfo = MediaUtil.GetTrackInfoForFile(sPath);
+						FrmLibraryMaint.PublishErrors();
+
+						m_trackInfo.RefreshedFromFile = true;
+						MediaUtil.RefreshPlaylistListViewItem(m_trackInfo, item);
+					}
+
+					// Restore the hash since it was lost by regenerating the TrackInfo
+					m_trackInfo.Hash = sHash;
 				}
+				m_lviCurrent.Font = new Font(m_lviCurrent.Font.FontFamily, m_lviCurrent.Font.Size, FontStyle.Bold);
+				m_txtFileName.Text = sPath;
+				m_gbxCurrentlyPlaying.Text = "Currently Playing Playlist Track " + m_lviCurrent.Text;
 
 				m_media = new MediaInterface();
 				m_media.SmoothPlayPause = MediaUtil.Settings.SmoothPlayPause;
@@ -862,7 +866,7 @@ namespace MP3Player
 				DisplayTrackTime(nPos);
 
 				// Track play count if it's played at least 20% of the track
-				if (MediaUtil.Settings.TrackPlayCounts && !m_media.HasPlayedEnough && (100 * m_trkSeekBar.Value / m_trkSeekBar.Maximum) > 20)
+				if (MediaUtil.Settings.TrackPlayCounts && !m_media.HasPlayedEnough && (100 * m_trkSeekBar.Value / m_trkSeekBar.Maximum) > MediaUtil.Settings.TrackPlayCountsPercent)
 				{
 					m_media.HasPlayedEnough = true;
 					MediaLibrary.CountPlay(m_trackInfo);

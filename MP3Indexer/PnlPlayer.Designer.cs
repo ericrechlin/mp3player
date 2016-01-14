@@ -226,7 +226,7 @@ namespace MP3Player
 			// 
 			this.m_btnShowFolder.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.m_btnShowFolder.Enabled = false;
-			this.m_btnShowFolder.Location = new System.Drawing.Point(857, 19);
+			this.m_btnShowFolder.Location = new System.Drawing.Point(857, 18);
 			this.m_btnShowFolder.Name = "m_btnShowFolder";
 			this.m_btnShowFolder.Size = new System.Drawing.Size(83, 23);
 			this.m_btnShowFolder.TabIndex = 1;

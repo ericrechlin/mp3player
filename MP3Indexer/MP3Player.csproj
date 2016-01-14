@@ -191,6 +191,7 @@
     <Compile Include="UserInterface.cs" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="music.db" />
     <None Include="Resources\background.gif" />
     <None Include="Resources\exit.gif" />
     <None Include="Resources\exit-hover.gif" />

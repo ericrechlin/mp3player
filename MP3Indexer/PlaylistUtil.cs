@@ -15,7 +15,7 @@ namespace MP3Player
 		/// <returns></returns>
 		public static List<TrackInfo> LoadPlaylist(string sPlaylistFile)
 		{
-			// Change the current directory to the directory of the playlist, since the files will be relative
+			Directory.SetCurrentDirectory(Program.WorkingDirectory);
 			List<TrackInfo> playList = new List<TrackInfo>();
 
 			string sLastExtInf = string.Empty;
@@ -102,6 +102,7 @@ namespace MP3Player
 		/// <param name="sPlaylistFile"></param>
 		public static void SavePlaylist(List<TrackInfo> playList, string sPlaylistFile)
 		{
+			Directory.SetCurrentDirectory(Program.WorkingDirectory);
 			using (StreamWriter writer = new StreamWriter(sPlaylistFile))
 			{
 				writer.WriteLine("#EXTM3U");

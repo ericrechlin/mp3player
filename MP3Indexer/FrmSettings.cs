@@ -26,6 +26,7 @@ namespace MP3Player
 			m_txtDefaultPlaylistFile.Text = MediaUtil.Settings.DefaultPlaylistFile;
 			m_chkSmoothPlayPause.Checked = MediaUtil.Settings.SmoothPlayPause;
 			m_chkTrackPlayCounts.Checked = MediaUtil.Settings.TrackPlayCounts;
+			m_txtTrackPlayCountsPercent.Text = MediaUtil.Settings.TrackPlayCountsPercent.ToString();
 			m_chkRetainTimestamp.Checked = MediaUtil.Settings.RetainTimestamp;
 			m_chkIgnoreTheSort.Checked = MediaUtil.Settings.IgnoreTheSort;
 			m_chkShowPlaylistIndexInCompactMode.Checked = MediaUtil.Settings.ShowPlaylistIndexInCompactMode;
@@ -120,6 +121,10 @@ namespace MP3Player
 			if (Int32.TryParse(m_txtToastSize.Text, out nValue))
 			{
 				MediaUtil.Settings.ToastSize = nValue;
+			}
+			if (Int32.TryParse(m_txtTrackPlayCountsPercent.Text, out nValue))
+			{
+				MediaUtil.Settings.TrackPlayCountsPercent = nValue;
 			}
 
 			if (m_rbReplace.Checked)
