@@ -52,6 +52,9 @@ namespace MP3Player
 			m_lblArtist.Text = t.Artist.Replace("&", "&&");
 			m_lblAlbum.Text = t.Album.Replace("&", "&&");
 			m_lblTitle.Text = t.Title.Replace("&", "&&");
+			m_lblTime.Text = MediaUtil.MSToTime((int)t.Duration, false);
+			m_lblYear.Text = t.Year.ToString();
+			m_lblTrack.Text = t.Track;
 		}
 
 		/// <summary>

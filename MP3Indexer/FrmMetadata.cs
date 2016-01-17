@@ -637,7 +637,7 @@ namespace MP3Player
 		private void m_btnLoadArt_Click(object sender, EventArgs e)
 		{
 			OpenFileDialog ofd = new OpenFileDialog();
-			ofd.Filter = "JPEG Image (*.jpg; *.jpeg)|*.jpg;*.jpeg|PNG Image (*.png)|*.png|GIF Image (*.gif)|*.gif|BMP Image (*.bmp)|*.bmp|All Files (*.*)|*.*";
+			ofd.Filter = "Images (*.jpg; *.jpeg; *.png; *.gif; *.bmp)|*.jpg;*.jpeg;*.png;*.gif;*.bmp|JPEG Image (*.jpg; *.jpeg)|*.jpg;*.jpeg|PNG Image (*.png)|*.png|GIF Image (*.gif)|*.gif|BMP Image (*.bmp)|*.bmp|All Files (*.*)|*.*";
 			ofd.RestoreDirectory = true;
 
 			if (ofd.ShowDialog() == DialogResult.OK)

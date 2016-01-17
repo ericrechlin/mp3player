@@ -147,6 +147,7 @@ namespace MP3Player
 			this.m_lblTrackTime.Size = new System.Drawing.Size(0, 13);
 			this.m_lblTrackTime.TabIndex = 1;
 			this.m_lblTrackTime.MouseDown += new System.Windows.Forms.MouseEventHandler(this.PnlWindowShade_MouseDown);
+			this.m_lblTrackTime.MouseUp += new System.Windows.Forms.MouseEventHandler(this.m_lblTrackTime_MouseUp);
 			// 
 			// m_lblTrackInfo
 			// 

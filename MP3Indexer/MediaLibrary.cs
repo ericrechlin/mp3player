@@ -119,10 +119,19 @@ namespace MP3Player
 		/// <returns></returns>
 		public static string BuildQueryString(string sSearchText, SearchFields fields)
 		{
+			// Default to searching all fields if none are specified
+			if (fields == SearchFields.None)
+			{
+				fields = SearchFields.Album | SearchFields.Artist | SearchFields.Filename | SearchFields.Genre | SearchFields.Title | SearchFields.Year;
+			}
+
 			string sWhereClause = string.Empty;
-			List<string> asTerms = new List<string>();
+			List<SearchTerm> aTerms = new List<SearchTerm>();
 			string sTerm = string.Empty;
 			bool bInTerm = false;
+
+			// If they don't specify a field prefix before each term, default to the general option
+			SearchFields fieldLast = fields;
 
 			char[] acLetters = sSearchText.ToCharArray();
 			foreach (char cLetter in acLetters)
@@ -132,7 +141,8 @@ namespace MP3Player
 					// Found a quote, so add what we have so far if we have something
 					if (sTerm.Length > 0)
 					{
-						asTerms.Add(sTerm);
+						aTerms.Add(new SearchTerm(sTerm, fieldLast));
+						fieldLast = fields;
 						sTerm = string.Empty;
 					}
 
@@ -160,10 +170,27 @@ namespace MP3Player
 						// Not inside a quoted string
 						if (sTerm.Length > 0)
 						{
-							// A term has ended.  Add it and keep going.
-							asTerms.Add(sTerm);
+							// A term has ended.  Add it and keep going and reset the defaults.
+							aTerms.Add(new SearchTerm(sTerm, fieldLast));
 							sTerm = string.Empty;
+							fieldLast = fields;
 						}
+					}
+				}
+				else if (cLetter == ':')
+				{
+					// Found a colon, so see if we just had a keyword
+					SearchFields fieldKeyword = MediaLibrary.StringToSearchFields(sTerm);
+					if (fieldKeyword != SearchFields.None)
+					{
+						// Colon was prefixed by a valid keyword, so identify it as that instead of what they checked
+						fieldLast = fieldKeyword;
+						sTerm = string.Empty;
+					}
+					else
+					{
+						// Still inside a term (just an ordinary colon), so add the character.
+						sTerm += cLetter;
 					}
 				}
 				else
@@ -176,11 +203,11 @@ namespace MP3Player
 			// Add the last term
 			if (sTerm.Length > 0)
 			{
-				asTerms.Add(sTerm);
+				aTerms.Add(new SearchTerm(sTerm, fieldLast));
 			}
 
 			StringBuilder sbWhereClause = new StringBuilder();
-			foreach (string sItem in asTerms)
+			foreach (SearchTerm item in aTerms)
 			{
 				// Each term is required to be somewhere
 				if (sbWhereClause.Length > 0)
@@ -188,71 +215,61 @@ namespace MP3Player
 					sbWhereClause.Append(") and (");
 				}
 
-				// But the term only has to match at least one of the fields requseted to search
+				// But the term only has to match at least one of the fields requested to search
 				StringBuilder sbInnerClause = new StringBuilder();
-				if ((fields & SearchFields.Title) != SearchFields.None)
+				if ((item.Fields & SearchFields.Title) != SearchFields.None)
 				{
-					sbInnerClause.Append("TITLE like " + MediaLibrary.FormatSQL(sItem, true));
+					sbInnerClause.Append("TITLE like " + MediaLibrary.FormatSQL(item.Term, true));
 				}
 
-				if ((fields & SearchFields.Artist) != SearchFields.None)
+				if ((item.Fields & SearchFields.Artist) != SearchFields.None)
 				{
 					if (sbInnerClause.Length > 0)
 					{
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("ARTIST like " + MediaLibrary.FormatSQL(sItem, true));
+					sbInnerClause.Append("ARTIST like " + MediaLibrary.FormatSQL(item.Term, true));
 				}
 
-				if ((fields & SearchFields.Album) != SearchFields.None)
+				if ((item.Fields & SearchFields.Album) != SearchFields.None)
 				{
 					if (sbInnerClause.Length > 0)
 					{
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("ALBUM like " + MediaLibrary.FormatSQL(sItem, true));
+					sbInnerClause.Append("ALBUM like " + MediaLibrary.FormatSQL(item.Term, true));
 				}
 
-				if ((fields & SearchFields.AlbumArtist) != SearchFields.None)
+				if ((item.Fields & SearchFields.Year) != SearchFields.None)
 				{
 					if (sbInnerClause.Length > 0)
 					{
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("ALBUMARTIST like " + MediaLibrary.FormatSQL(sItem, true));
+					sbInnerClause.Append("YEAR like " + MediaLibrary.FormatSQL(item.Term, true));
 				}
 
-				if ((fields & SearchFields.Year) != SearchFields.None)
+				if ((item.Fields & SearchFields.Genre) != SearchFields.None)
 				{
 					if (sbInnerClause.Length > 0)
 					{
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("YEAR like " + MediaLibrary.FormatSQL(sItem, true));
+					sbInnerClause.Append("GENRE like " + MediaLibrary.FormatSQL(item.Term, true));
 				}
 
-				if ((fields & SearchFields.Genre) != SearchFields.None)
+				if ((item.Fields & SearchFields.Filename) != SearchFields.None)
 				{
 					if (sbInnerClause.Length > 0)
 					{
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("GENRE like " + MediaLibrary.FormatSQL(sItem, true));
-				}
-
-				if ((fields & SearchFields.Filename) != SearchFields.None)
-				{
-					if (sbInnerClause.Length > 0)
-					{
-						sbInnerClause.Append(" or ");
-					}
-
-					sbInnerClause.Append("FILENAME like " + MediaLibrary.FormatSQL(sItem, true));
+					sbInnerClause.Append("FILENAME like " + MediaLibrary.FormatSQL(item.Term, true));
 				}
 
 				sbWhereClause.Append(sbInnerClause.ToString());
@@ -267,16 +284,50 @@ namespace MP3Player
 		}
 
 		/// <summary>
-		/// Checks all files in the library, removing any that are missing, and optionally refreshing the tags.
+		/// Class to hold a search term (field and value combination).
+		/// Used internally by BuildQueryString.
 		/// </summary>
-		/// <param name="bRefreshTags"></param>
-		public static void RemoveMissing(bool bRefreshTags)
+		private class SearchTerm
 		{
-			RemoveMissing(bRefreshTags, string.Empty);
+			public string Term;
+			public SearchFields Fields;
+
+			public SearchTerm(string sTerm, SearchFields fields)
+			{
+				this.Term = sTerm;
+				this.Fields = fields;
+			}
 		}
 
 		/// <summary>
-		/// Checks all files in the library matching a given path, removing any that are missing, and optionally refreshing the tags.
+		/// Converts a string (used as a tag by the user to identify search fields) to the corresponding SearchFields object.
+		/// Used internally by BuildQueryString.
+		/// </summary>
+		/// <param name="sSearchField"></param>
+		/// <returns></returns>
+		private static SearchFields StringToSearchFields(string sSearchField)
+		{
+			switch (sSearchField)
+			{
+				case "artist":
+					return SearchFields.Artist;
+				case "album":
+					return SearchFields.Album;
+				case "filename":
+					return SearchFields.Filename;
+				case "genre":
+					return SearchFields.Genre;
+				case "title":
+					return SearchFields.Title;
+				case "year":
+					return SearchFields.Year;
+			}
+
+			return SearchFields.None;
+		}
+
+		/// <summary>
+		/// Checks all files in the library matching a given path, removing any that are missing, and optionally refreshing the tags.  Not used at present.
 		/// </summary>
 		/// <param name="bRefreshTags"></param>
 		/// <param name="sPath"></param>
@@ -320,10 +371,11 @@ namespace MP3Player
 		}
 
 		/// <summary>
-		/// Refreshes the tags of all files in the library that aren't in a search path.  These are additional files added manually.
+		/// Verifies all files in the library that aren't in a search path.  These are additional files added manually.
+		/// If they don't exist, remove them.  If they do exist, optionally refresh their tags.
 		/// </summary>
 		/// <param name="sFile"></param>
-		public static void RefreshTagsAndRemoveMissingAdditionalTracks()
+		public static void RefreshTracksNotInPaths(IProgressMonitor userInterface, bool bRefreshTags, bool bForceHashRecalc)
 		{
 			string sSQL = "select T.FILENAME from TRACKS T left outer join PATHS P on T.FILENAME like P.PATH || '%' where P.PATH is null";
 
@@ -334,19 +386,24 @@ namespace MP3Player
 					while (reader.Read())
 					{
 						string sFile = reader["FILENAME"].ToString();
-						if (File.Exists(sFile))
+
+						// We have data, so make sure the progress isn't finished yet (set it to a marquee with -1 since we don't really know how many we have)
+						ProgressMonitorArgs e = new ProgressMonitorArgs(1, -1, sFile);
+						userInterface.ShowProgress(System.Threading.Thread.CurrentThread, e);
+
+						if (!File.Exists(sFile))
 						{
-							TrackInfo t = MediaUtil.GetTrackInfoForFile(sFile);
+							sSQL = "delete from TRACKS where FILENAME = " + FormatSQL(sFile);
+							ExecuteNonQuery(sSQL);
+						}
+						else if (bRefreshTags)
+						{
+							TrackInfo t = MediaUtil.GetTrackInfoForFile(sFile, false, bForceHashRecalc);
 							if (t.Error.Length > 0)
 							{
 								continue;
 							}
 							UpdateTrackInfo(t);
-						}
-						else
-						{
-							sSQL = "delete from TRACKS where FILENAME = " + FormatSQL(sFile);
-							ExecuteNonQuery(sSQL);
 						}
 					}
 				}
@@ -403,20 +460,10 @@ namespace MP3Player
 		}
 
 		/// <summary>
-		/// Refreshes the library for the given path, adding new files, removing missing files, and refreshing ID3 tags.
+		/// Refreshes the library for the given path, adding new files, removing missing files, and optionally refreshing ID3 tags.
 		/// </summary>
 		/// <param name="sFile"></param>
-		public static void RefreshLibraryForPath(IProgressMonitor userInterface, string sPath)
-		{
-			AddPathToLibrary(userInterface, sPath, false);
-		}
-
-		/// <summary>
-		/// Refreshes the library for the given path, adding new files, removing missing files, and refreshing ID3 tags.
-		/// Untested: New higher performance version
-		/// </summary>
-		/// <param name="sFile"></param>
-		public static void RefreshLibraryForPathNew(IProgressMonitor userInterface, string sPath)
+		public static void RefreshLibraryForPath(IProgressMonitor userInterface, string sPath, bool bRefreshTags)
 		{
 			// Get list of all files in path
 			string[] asFiles = Directory.GetFiles(sPath, "*.mp3", SearchOption.AllDirectories);
@@ -436,22 +483,40 @@ namespace MP3Player
 			sSQL = "delete from TRACKS where FILENAME like " + FormatSQL(sPath + "%") + " and FILENAME not in (select FILENAME from TRACKS_TEMP)";
 			ExecuteNonQuery(sSQL);
 
-			// Refresh tags of remaining files in track database (where path matches given path)
 			int nCount = 0;
-			sSQL = "select FILENAME from TRACKS where FILENAME like " + FormatSQL(sPath + "%");
-			using (DbDataReader reader = ExecuteReader(sSQL))
+			if (bRefreshTags)
 			{
-				while (reader.Read())
+				// Refresh tags of remaining files in track database (where path matches given path)
+				sSQL = "select FILENAME from TRACKS where FILENAME like " + FormatSQL(sPath + "%");
+				using (DbDataReader reader = ExecuteReader(sSQL))
 				{
-					string sFile = reader["FILENAME"].ToString();
-					TrackInfo t = MediaUtil.GetTrackInfoForFile(sFile);
-					if (t.Error.Length == 0)
+					while (reader.Read())
 					{
-						UpdateTrackInfo(t);
+						string sFile = reader["FILENAME"].ToString();
+						TrackInfo t = MediaUtil.GetTrackInfoForFile(sFile);
+						if (t.Error.Length == 0)
+						{
+							UpdateTrackInfo(t);
+						}
+						nCount++;
+						ProgressMonitorArgs e = new ProgressMonitorArgs(asFiles.Length, nCount, sFile);
+						userInterface.ShowProgress(System.Threading.Thread.CurrentThread, e);
 					}
-					nCount++;
-					ProgressMonitorArgs e = new ProgressMonitorArgs(asFiles.Length, nCount, sFile);
-					userInterface.ShowProgress(System.Threading.Thread.CurrentThread, e);
+				}
+			}
+			else
+			{
+				// Don't refresh the tags, so just update the progress for the files we are skipping
+				sSQL = "select count(1) as RECORDS from TRACKS where FILENAME like " + FormatSQL(sPath + "%");
+				using (DbDataReader reader = ExecuteReader(sSQL))
+				{
+					if (reader.Read())
+					{
+						int nRecords = Convert.ToInt32(reader["RECORDS"]);
+						nCount += nRecords;
+						ProgressMonitorArgs e = new ProgressMonitorArgs(asFiles.Length, nCount, "Skipping existing files...");
+						userInterface.ShowProgress(System.Threading.Thread.CurrentThread, e);
+					}
 				}
 			}
 

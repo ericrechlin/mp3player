@@ -565,83 +565,80 @@ namespace MP3Player
 		private void m_btnSearch_Click(object sender, EventArgs e)
 		{
 			m_lvLibrary.Items.Clear();
-			if (m_chkAlbum.Checked || m_chkArtist.Checked || m_chkTitle.Checked || m_chkYear.Checked || m_chkGenre.Checked)
+			string sFlagged = FrmMain.FlaggedClause;
+			string sSQL = "select *, case when " + sFlagged + " then 1 else 0 end as FLAGGED from TRACKS ";
+
+			SearchFields fields = (m_chkTitle.Checked ? SearchFields.Title : SearchFields.None) |
+				(m_chkArtist.Checked ? SearchFields.Artist : SearchFields.None) |
+				(m_chkAlbum.Checked ? SearchFields.Album : SearchFields.None) |
+				//(m_chkAlbumArtist.Checked ? SearchFields.AlbumArtist : SearchFields.None) |
+				//(m_chkFilename.Checked ? SearchFields.Filename : SearchFields.None) |
+				(m_chkYear.Checked ? SearchFields.Year : SearchFields.None) |
+				(m_chkGenre.Checked ? SearchFields.Genre : SearchFields.None);
+			string sWhere = MediaLibrary.BuildQueryString(m_txtSearch.Text, fields);
+
+			m_sLastWhereClause = sWhere;
+			sSQL += sWhere + " order by ARTIST, ALBUM, cast(TRACK as decimal(10)), TITLE";
+
+			this.Cursor = Cursors.WaitCursor;
+			DateTime dtStart = DateTime.Now;
+
+			m_lvLibrary.ListViewItemSorter = null;
+			try
 			{
-				string sFlagged = FrmMain.FlaggedClause;
-				string sSQL = "select *, case when " + sFlagged + " then 1 else 0 end as FLAGGED from TRACKS ";
-
-				SearchFields fields = (m_chkTitle.Checked ? SearchFields.Title : SearchFields.None) |
-					(m_chkArtist.Checked ? SearchFields.Artist : SearchFields.None) |
-					(m_chkAlbum.Checked ? SearchFields.Album : SearchFields.None) |
-					//(m_chkAlbumArtist.Checked ? SearchFields.AlbumArtist : SearchFields.None) |
-					//(m_chkFilename.Checked ? SearchFields.Filename : SearchFields.None) |
-					(m_chkYear.Checked ? SearchFields.Year : SearchFields.None) |
-					(m_chkGenre.Checked ? SearchFields.Genre : SearchFields.None);
-				string sWhere = MediaLibrary.BuildQueryString(m_txtSearch.Text, fields);
-
-				m_sLastWhereClause = sWhere;
-				sSQL += sWhere + " order by ARTIST, ALBUM, cast(TRACK as decimal(10)), TITLE";
-
-				this.Cursor = Cursors.WaitCursor;
-				DateTime dtStart = DateTime.Now;
-
-				m_lvLibrary.ListViewItemSorter = null;
-				try
+				using (DbDataReader reader = MediaLibrary.ExecuteReader(sSQL))
 				{
-					using (DbDataReader reader = MediaLibrary.ExecuteReader(sSQL))
+					List<ListViewItem> items = new List<ListViewItem>();
+					while (reader.Read())
 					{
-						List<ListViewItem> items = new List<ListViewItem>();
-						while (reader.Read())
+						TrackInfo t = new TrackInfo();
+						t.Artist = reader["ARTIST"].ToString();
+						t.Album = reader["ALBUM"].ToString();
+						t.Title = reader["TITLE"].ToString();
+						t.Track = reader["TRACK"].ToString();
+						t.Hash = reader["HASH"].ToString();
+						t.Flagged = reader["FLAGGED"].ToString() != "0";
+						if (reader["YEAR"] == DBNull.Value)
 						{
-							TrackInfo t = new TrackInfo();
-							t.Artist = reader["ARTIST"].ToString();
-							t.Album = reader["ALBUM"].ToString();
-							t.Title = reader["TITLE"].ToString();
-							t.Track = reader["TRACK"].ToString();
-							t.Hash = reader["HASH"].ToString();
-							t.Flagged = reader["FLAGGED"].ToString() != "0";
-							if (reader["YEAR"] == DBNull.Value)
-							{
-								t.Year = null;
-							}
-							else
-							{
-								t.Year = Convert.ToInt32(reader["YEAR"]);
-							}
-							if (reader["BITRATE"] == DBNull.Value)
-							{
-								t.BitRate = 0;
-							}
-							else
-							{
-								t.BitRate = Convert.ToInt32(reader["BITRATE"]);
-							}
-
-							if (reader["DURATION"] != DBNull.Value)
-							{
-								t.Duration = Convert.ToInt32(reader["DURATION"]);
-							}
-
-							string sFile = reader["FILENAME"].ToString();
-							t.File = sFile;
-
-							ListViewItem lvi = MediaUtil.GetLibraryListViewItem(t);
-							items.Add(lvi);
+							t.Year = null;
+						}
+						else
+						{
+							t.Year = Convert.ToInt32(reader["YEAR"]);
+						}
+						if (reader["BITRATE"] == DBNull.Value)
+						{
+							t.BitRate = 0;
+						}
+						else
+						{
+							t.BitRate = Convert.ToInt32(reader["BITRATE"]);
 						}
 
-						// Add them all at once so it isn't repainted on each add (10x performance improvement)
-						m_lvLibrary.Items.AddRange(items.ToArray());
+						if (reader["DURATION"] != DBNull.Value)
+						{
+							t.Duration = Convert.ToInt32(reader["DURATION"]);
+						}
+
+						string sFile = reader["FILENAME"].ToString();
+						t.File = sFile;
+
+						ListViewItem lvi = MediaUtil.GetLibraryListViewItem(t);
+						items.Add(lvi);
 					}
+
+					// Add them all at once so it isn't repainted on each add (10x performance improvement)
+					m_lvLibrary.Items.AddRange(items.ToArray());
 				}
-				catch (Exception ex)
-				{
-					MessageBox.Show(ex.Message);
-				}
-				m_lvLibrary.ListViewItemSorter = m_lvwColumnSorter;
-				TimeSpan tsElapsed = DateTime.Now - dtStart;
-				m_lblResultsInfo.Text = m_lvLibrary.Items.Count + " results found in " + tsElapsed.TotalSeconds.ToString("0.00") + " seconds";
-				this.Cursor = Cursors.Default;
 			}
+			catch (Exception ex)
+			{
+				MessageBox.Show(ex.Message);
+			}
+			m_lvLibrary.ListViewItemSorter = m_lvwColumnSorter;
+			TimeSpan tsElapsed = DateTime.Now - dtStart;
+			m_lblResultsInfo.Text = m_lvLibrary.Items.Count + " results found in " + tsElapsed.TotalSeconds.ToString("0.00") + " seconds";
+			this.Cursor = Cursors.Default;
 		}
 
 		#endregion Searching

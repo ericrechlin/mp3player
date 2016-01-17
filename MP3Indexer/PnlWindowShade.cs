@@ -21,6 +21,7 @@ namespace MP3Player
 		private bool m_bGoingLeft = false;
 		private int m_nCounter = 0;
 		private int m_nDesignHeight = 18;
+		private bool m_bShowRemaining = false;
 
 		[DllImportAttribute("user32.dll")]
 		public static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
@@ -81,6 +82,11 @@ namespace MP3Player
 			}
 		}
 
+		/// <summary>
+		/// Scroll the track info left and right if it is too wide to fit in the current size of the label.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
 		private void m_tmrTimer_Tick(object sender, EventArgs e)
 		{
 			// Check to see whether we need to scroll
@@ -127,9 +133,13 @@ namespace MP3Player
 			}
 		}
 
-		public string TrackTime
+		public int TrackTime
 		{
-			set { m_lblTrackTime.Text = " " + value; }
+			set
+			{
+				string sTime = m_bShowRemaining ? "-" + MediaUtil.MSToTime(m_frmMain.CurrentPlayer.TrackInfo.Duration.Value - value, false) : MediaUtil.MSToTime(value, false);
+				m_lblTrackTime.Text = " " + sTime;
+			}
 		}
 
 		#region Resizing and Moving Event Handlers
@@ -141,7 +151,7 @@ namespace MP3Player
 		/// <param name="e"></param>
 		private void PnlWindowShade_MouseDown(object sender, MouseEventArgs e)
 		{
-			if (e.Button == MouseButtons.Left)
+			if (e.Button == MouseButtons.Left && sender != m_lblTrackTime)
 			{
 				ReleaseCapture();
 				SendMessage(m_frmMain.Handle, WM_NCLBUTTONDOWN, HT_CAPTION, 0);
@@ -391,6 +401,24 @@ namespace MP3Player
 		private void m_pnlMenu_Click(object sender, EventArgs e)
 		{
 			m_frmMain.m_btnMenu_Click(sender, e);
+		}
+
+		/// <summary>
+		/// When the track time is left-clicked, swap between showing elapsed time and remaining time.
+		/// When the track time is right-clicked, show the toast notification.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_lblTrackTime_MouseUp(object sender, MouseEventArgs e)
+		{
+			if (e.Button == MouseButtons.Left)
+			{
+				m_bShowRemaining = !m_bShowRemaining;
+			}
+			else
+			{
+				m_frmMain.CurrentPlayer.ShowToastNotification();
+			}
 		}
 
 		/// <summary>

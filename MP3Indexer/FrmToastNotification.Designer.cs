@@ -33,6 +33,9 @@ namespace MP3Player
 			this.m_lblTitle = new System.Windows.Forms.Label();
 			this.m_lblAlbum = new System.Windows.Forms.Label();
 			this.m_lblArtist = new System.Windows.Forms.Label();
+			this.m_lblTime = new System.Windows.Forms.Label();
+			this.m_lblTrack = new System.Windows.Forms.Label();
+			this.m_lblYear = new System.Windows.Forms.Label();
 			((System.ComponentModel.ISupportInitialize)(this.m_pbAlbumArt)).BeginInit();
 			this.m_pnlTrackInfo.SuspendLayout();
 			this.SuspendLayout();
@@ -50,21 +53,24 @@ namespace MP3Player
 			// 
 			// m_pnlTrackInfo
 			// 
+			this.m_pnlTrackInfo.Controls.Add(this.m_lblYear);
+			this.m_pnlTrackInfo.Controls.Add(this.m_lblTrack);
+			this.m_pnlTrackInfo.Controls.Add(this.m_lblTime);
 			this.m_pnlTrackInfo.Controls.Add(this.m_lblTitle);
 			this.m_pnlTrackInfo.Controls.Add(this.m_lblAlbum);
 			this.m_pnlTrackInfo.Controls.Add(this.m_lblArtist);
 			this.m_pnlTrackInfo.Dock = System.Windows.Forms.DockStyle.Bottom;
 			this.m_pnlTrackInfo.Location = new System.Drawing.Point(0, 198);
 			this.m_pnlTrackInfo.Name = "m_pnlTrackInfo";
-			this.m_pnlTrackInfo.Size = new System.Drawing.Size(198, 50);
+			this.m_pnlTrackInfo.Size = new System.Drawing.Size(198, 65);
 			this.m_pnlTrackInfo.TabIndex = 1;
 			// 
 			// m_lblTitle
 			// 
-			this.m_lblTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
+			this.m_lblTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.m_lblTitle.AutoEllipsis = true;
-			this.m_lblTitle.Location = new System.Drawing.Point(0, 35);
+			this.m_lblTitle.Location = new System.Drawing.Point(0, 34);
 			this.m_lblTitle.Name = "m_lblTitle";
 			this.m_lblTitle.Size = new System.Drawing.Size(200, 15);
 			this.m_lblTitle.TabIndex = 2;
@@ -73,9 +79,10 @@ namespace MP3Player
 			// 
 			// m_lblAlbum
 			// 
-			this.m_lblAlbum.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+			this.m_lblAlbum.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
 			this.m_lblAlbum.AutoEllipsis = true;
-			this.m_lblAlbum.Location = new System.Drawing.Point(0, 20);
+			this.m_lblAlbum.Location = new System.Drawing.Point(0, 19);
 			this.m_lblAlbum.Name = "m_lblAlbum";
 			this.m_lblAlbum.Size = new System.Drawing.Size(200, 15);
 			this.m_lblAlbum.TabIndex = 1;
@@ -94,11 +101,40 @@ namespace MP3Player
 			this.m_lblArtist.TextAlign = System.Drawing.ContentAlignment.TopCenter;
 			this.m_lblArtist.Click += new System.EventHandler(this.FrmToastNotification_Click);
 			// 
+			// m_lblTime
+			// 
+			this.m_lblTime.AutoEllipsis = true;
+			this.m_lblTime.Location = new System.Drawing.Point(0, 49);
+			this.m_lblTime.Name = "m_lblTime";
+			this.m_lblTime.Size = new System.Drawing.Size(54, 15);
+			this.m_lblTime.TabIndex = 3;
+			this.m_lblTime.TextAlign = System.Drawing.ContentAlignment.TopCenter;
+			// 
+			// m_lblTrack
+			// 
+			this.m_lblTrack.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+			this.m_lblTrack.AutoEllipsis = true;
+			this.m_lblTrack.Location = new System.Drawing.Point(141, 49);
+			this.m_lblTrack.Name = "m_lblTrack";
+			this.m_lblTrack.Size = new System.Drawing.Size(54, 15);
+			this.m_lblTrack.TabIndex = 4;
+			this.m_lblTrack.TextAlign = System.Drawing.ContentAlignment.TopCenter;
+			// 
+			// m_lblYear
+			// 
+			this.m_lblYear.Anchor = System.Windows.Forms.AnchorStyles.Top;
+			this.m_lblYear.AutoEllipsis = true;
+			this.m_lblYear.Location = new System.Drawing.Point(72, 49);
+			this.m_lblYear.Name = "m_lblYear";
+			this.m_lblYear.Size = new System.Drawing.Size(54, 15);
+			this.m_lblYear.TabIndex = 5;
+			this.m_lblYear.TextAlign = System.Drawing.ContentAlignment.TopCenter;
+			// 
 			// FrmToastNotification
 			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-			this.ClientSize = new System.Drawing.Size(198, 248);
+			this.ClientSize = new System.Drawing.Size(198, 263);
 			this.ControlBox = false;
 			this.Controls.Add(this.m_pbAlbumArt);
 			this.Controls.Add(this.m_pnlTrackInfo);
@@ -120,5 +156,8 @@ namespace MP3Player
 		private System.Windows.Forms.Label m_lblArtist;
 		private System.Windows.Forms.Label m_lblTitle;
 		private System.Windows.Forms.Label m_lblAlbum;
+		private System.Windows.Forms.Label m_lblYear;
+		private System.Windows.Forms.Label m_lblTrack;
+		private System.Windows.Forms.Label m_lblTime;
 	}
 }

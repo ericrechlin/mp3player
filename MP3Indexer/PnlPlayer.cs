@@ -89,6 +89,11 @@ namespace MP3Player
 			get { return m_trkSeekBar.Value; }
 		}
 
+		public TrackInfo TrackInfo
+		{
+			get { return m_trackInfo; }
+		}
+
 		/// <summary>
 		/// Opens and plays the media associated with the given list view item.
 		/// </summary>
@@ -264,21 +269,8 @@ namespace MP3Player
 			return true;
 		}
 
-		/// <summary>
-		/// Starts playback.
-		/// </summary>
-		public void Play()
+		public void ShowToastNotification()
 		{
-			m_media.Muted = m_chkMute.Checked;
-			m_media.Play();
-			m_tmrPlaying.Start();
-			m_btnPlay.Enabled = false;
-			m_btnPlay.BackgroundImage = global::MP3Player.Properties.Resources.play_gray;
-			m_btnPause.Enabled = true;
-			m_btnPause.BackgroundImage = global::MP3Player.Properties.Resources.pause_bw;
-			m_btnStop.Enabled = true;
-			m_btnStop.BackgroundImage = global::MP3Player.Properties.Resources.stop_bw;
-
 			if (MediaUtil.Settings.ShowToastNotifications)
 			{
 				FrmToastNotification frm = new FrmToastNotification();
@@ -371,6 +363,24 @@ namespace MP3Player
 					frmActive.Activate();
 				}
 			}
+		}
+
+		/// <summary>
+		/// Starts playback.
+		/// </summary>
+		public void Play()
+		{
+			m_media.Muted = m_chkMute.Checked;
+			m_media.Play();
+			m_tmrPlaying.Start();
+			m_btnPlay.Enabled = false;
+			m_btnPlay.BackgroundImage = global::MP3Player.Properties.Resources.play_gray;
+			m_btnPause.Enabled = true;
+			m_btnPause.BackgroundImage = global::MP3Player.Properties.Resources.pause_bw;
+			m_btnStop.Enabled = true;
+			m_btnStop.BackgroundImage = global::MP3Player.Properties.Resources.stop_bw;
+
+			ShowToastNotification();
 
 			OnPlaying(new EventArgs());
 		}
@@ -501,7 +511,7 @@ namespace MP3Player
 		{
 			m_trkSeekBar.Value = nPos > m_trkSeekBar.Maximum ? m_trkSeekBar.Maximum : nPos;
 			m_lblTime.Text = MediaUtil.MSToTime(m_trkSeekBar.Value, false) + " / (" + MediaUtil.MSToTime(m_trkSeekBar.Maximum - m_trkSeekBar.Value, false) + ")";
-			m_frmMain.WindowShade.TrackTime = MediaUtil.MSToTime(m_trkSeekBar.Value, false);
+			m_frmMain.WindowShade.TrackTime = m_trkSeekBar.Value;
 		}
 
 		/// <summary>
@@ -563,6 +573,19 @@ namespace MP3Player
 		public Image Image
 		{
 			get { return m_imgCurrent; }
+		}
+
+		public double CurrentPosition
+		{
+			get
+			{
+				return (double)m_trkSeekBar.Value / (double)(m_trkSeekBar.Maximum - m_trkSeekBar.Minimum);
+			}
+			set
+			{
+				m_trkSeekBar.Value = m_trkSeekBar.Minimum + (int)(value * (m_trkSeekBar.Maximum - m_trkSeekBar.Minimum));
+				m_media.Seek(m_trkSeekBar.Value);
+			}
 		}
 
 		#endregion Properties
@@ -664,6 +687,53 @@ namespace MP3Player
 		}
 
 		/// <summary>
+		/// Show a tooltip with the timestamp of the hovered position when the mouse hovers over the seek bar.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_trkSeekBar_MouseMove(object sender, MouseEventArgs e)
+		{
+			if (e.Y > 24)
+			{
+				// Ignore when the mouse isn't over the main part of the seekbar
+				m_ttTrackTime.Active = false;
+				return;
+			}
+
+			// Trackbar is inset 14 pixels from the edges of the control on each side, so adjust accordingly
+			double dFraction = (double)(e.X - 14) / (m_trkSeekBar.Width - 28);
+			if (dFraction < 0)
+			{
+				dFraction = 0;
+			}
+			else if (dFraction > 1)
+			{
+				dFraction = 1;
+			}
+
+			int nValue = m_trkSeekBar.Minimum + Convert.ToInt32(dFraction * (m_trkSeekBar.Maximum - m_trkSeekBar.Minimum));
+
+			if (m_nLastToolTipValue - nValue > 1000 || m_nLastToolTipValue - nValue < -1000)
+			{
+				// Only reshow the tooltip if the mouse has moved more than 1 second
+				m_nLastToolTipValue = nValue;
+				m_ttTrackTime.Active = true;
+				m_ttTrackTime.SetToolTip(m_trkSeekBar, MediaUtil.MSToTime(nValue, false));
+			}
+		}
+
+		/// <summary>
+		/// Updates the Windows 7 taskbar with a meter showing the seek bar location.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_trkSeekBar_ValueChanged(object sender, EventArgs e)
+		{
+			OnTrackTimeChanged(new EventArgs());
+			m_frmMain.SetTaskbarProgress((sender as TrackBar).Value, (sender as TrackBar).Maximum);
+		}
+
+		/// <summary>
 		/// Adjusts the volume when the user changes the value of the volume trackbar.
 		/// </summary>
 		/// <param name="sender"></param>
@@ -686,32 +756,6 @@ namespace MP3Player
 			if (m_media != null)
 			{
 				m_media.SetVolume(m_trkVolume.Value);
-			}
-		}
-
-		/// <summary>
-		/// Mutes or unmutes the volume depending the state of the mute check button.
-		/// </summary>
-		/// <param name="sender"></param>
-		/// <param name="e"></param>
-		private void m_chkMute_CheckedChanged(object sender, EventArgs e)
-		{
-			if (m_media != null)
-			{
-				m_media.Muted = m_chkMute.Checked;
-			}
-		}
-
-		/// <summary>
-		/// Adjusts the balance when the user changes the value of the balance trackbar.
-		/// </summary>
-		/// <param name="sender"></param>
-		/// <param name="e"></param>
-		private void m_trkBalance_Scroll(object sender, EventArgs e)
-		{
-			if (m_media != null)
-			{
-				m_media.SetBalance(m_trkBalance.Value);
 			}
 		}
 
@@ -739,6 +783,19 @@ namespace MP3Player
 			}
 		}
 
+		/// <summary>
+		/// Adjusts the balance when the user changes the value of the balance trackbar.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_trkBalance_Scroll(object sender, EventArgs e)
+		{
+			if (m_media != null)
+			{
+				m_media.SetBalance(m_trkBalance.Value);
+			}
+		}
+
 		private void m_trkBalance_MouseDown(object sender, MouseEventArgs e)
 		{
 			if (e.Button == MouseButtons.Left)
@@ -761,17 +818,6 @@ namespace MP3Player
 					m_media.SetBalance(m_trkBalance.Value);
 				}
 			}
-		}
-
-		/// <summary>
-		/// Updates the Windows 7 taskbar with a meter showing the seek bar location.
-		/// </summary>
-		/// <param name="sender"></param>
-		/// <param name="e"></param>
-		private void m_trkSeekBar_ValueChanged(object sender, EventArgs e)
-		{
-			OnTrackTimeChanged(new EventArgs());
-			m_frmMain.SetTaskbarProgress((sender as TrackBar).Value, (sender as TrackBar).Maximum);
 		}
 
 		#endregion Trackbar Event Handlers
@@ -829,6 +875,19 @@ namespace MP3Player
 		}
 
 		#endregion Play Control Button Handlers
+
+		/// <summary>
+		/// Mutes or unmutes the volume depending the state of the mute check button.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_chkMute_CheckedChanged(object sender, EventArgs e)
+		{
+			if (m_media != null)
+			{
+				m_media.Muted = m_chkMute.Checked;
+			}
+		}
 
 		/// <summary>
 		/// Shows the folder containing the currently-playing file, highlighting it in Windows Explorer.
@@ -939,42 +998,6 @@ namespace MP3Player
 			if (e.Data.GetDataPresent(DataFormats.FileDrop))
 			{
 				e.Effect = DragDropEffects.Copy;
-			}
-		}
-
-		/// <summary>
-		/// Show a tooltip with the timestamp of the hovered position when the mouse hovers over the seek bar.
-		/// </summary>
-		/// <param name="sender"></param>
-		/// <param name="e"></param>
-		private void m_trkSeekBar_MouseMove(object sender, MouseEventArgs e)
-		{
-			if (e.Y > 24)
-			{
-				// Ignore when the mouse isn't over the main part of the seekbar
-				m_ttTrackTime.Active = false;
-				return;
-			}
-
-			// Trackbar is inset 14 pixels from the edges of the control on each side, so adjust accordingly
-			double dFraction = (double)(e.X - 14) / (m_trkSeekBar.Width - 28);
-			if (dFraction < 0)
-			{
-				dFraction = 0;
-			}
-			else if (dFraction > 1)
-			{
-				dFraction = 1;
-			}
-
-			int nValue = m_trkSeekBar.Minimum + Convert.ToInt32(dFraction * (m_trkSeekBar.Maximum - m_trkSeekBar.Minimum));
-
-			if (m_nLastToolTipValue - nValue > 1000 || m_nLastToolTipValue - nValue < -1000)
-			{
-				// Only reshow the tooltip if the mouse has moved more than 1 second
-				m_nLastToolTipValue = nValue;
-				m_ttTrackTime.Active = true;
-				m_ttTrackTime.SetToolTip(m_trkSeekBar, MediaUtil.MSToTime(nValue, false));
 			}
 		}
 

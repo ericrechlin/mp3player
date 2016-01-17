@@ -618,7 +618,8 @@ namespace MP3Player
 		/// <summary>
 		/// Converts a number of milliseconds to a time.
 		/// </summary>
-		/// <param name="nMS"></param>
+		/// <param name="nMS">Number of milliseconds</param>
+		/// <param name="bLong">Use long format (including fractions of a second)</param>
 		/// <returns></returns>
 		public static string MSToTime(int nMS, bool bLong)
 		{
