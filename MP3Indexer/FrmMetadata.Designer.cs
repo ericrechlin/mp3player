@@ -64,6 +64,17 @@ namespace MP3Player
 			this.m_btnLoadArt = new System.Windows.Forms.Button();
 			this.m_pbAlbumArt = new System.Windows.Forms.PictureBox();
 			this.m_tbpAdvanced = new System.Windows.Forms.TabPage();
+			this.m_grpLAME = new System.Windows.Forms.GroupBox();
+			this.m_txtStereo = new System.Windows.Forms.TextBox();
+			this.m_lblStereo = new System.Windows.Forms.Label();
+			this.m_txtSurround = new System.Windows.Forms.TextBox();
+			this.m_lblSurround = new System.Windows.Forms.Label();
+			this.m_txtCutoff = new System.Windows.Forms.TextBox();
+			this.m_lblCutoff = new System.Windows.Forms.Label();
+			this.m_txtBitRateLAME = new System.Windows.Forms.TextBox();
+			this.m_lblBitRateLAME = new System.Windows.Forms.Label();
+			this.m_txtEncoder = new System.Windows.Forms.TextBox();
+			this.m_lblEncoder = new System.Windows.Forms.Label();
 			this.m_btnShowFolder = new System.Windows.Forms.Button();
 			this.m_btnRename = new System.Windows.Forms.Button();
 			this.m_btnDelete = new System.Windows.Forms.Button();
@@ -93,17 +104,6 @@ namespace MP3Player
 			this.m_btnNext = new System.Windows.Forms.Button();
 			this.m_btnPrevious = new System.Windows.Forms.Button();
 			this.m_btnClose = new System.Windows.Forms.Button();
-			this.m_grpLAME = new System.Windows.Forms.GroupBox();
-			this.m_txtEncoder = new System.Windows.Forms.TextBox();
-			this.m_lblEncoder = new System.Windows.Forms.Label();
-			this.m_lblBitRateLAME = new System.Windows.Forms.Label();
-			this.m_txtBitRateLAME = new System.Windows.Forms.TextBox();
-			this.m_lblCutoff = new System.Windows.Forms.Label();
-			this.m_txtCutoff = new System.Windows.Forms.TextBox();
-			this.m_lblSurround = new System.Windows.Forms.Label();
-			this.m_txtSurround = new System.Windows.Forms.TextBox();
-			this.m_lblStereo = new System.Windows.Forms.Label();
-			this.m_txtStereo = new System.Windows.Forms.TextBox();
 			this.m_tabsMain.SuspendLayout();
 			this.m_tbpBasic.SuspendLayout();
 			this.m_pnlBasic.SuspendLayout();
@@ -233,7 +233,7 @@ namespace MP3Player
 			this.m_btnSave.Name = "m_btnSave";
 			this.m_btnSave.Size = new System.Drawing.Size(62, 23);
 			this.m_btnSave.TabIndex = 26;
-			this.m_btnSave.Text = "Save";
+			this.m_btnSave.Text = "&Save";
 			this.m_btnSave.UseVisualStyleBackColor = true;
 			this.m_btnSave.Click += new System.EventHandler(this.m_btnSave_Click);
 			// 
@@ -515,6 +515,122 @@ namespace MP3Player
 			this.m_tbpAdvanced.Text = "Advanced Information";
 			this.m_tbpAdvanced.UseVisualStyleBackColor = true;
 			// 
+			// m_grpLAME
+			// 
+			this.m_grpLAME.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_grpLAME.Controls.Add(this.m_txtStereo);
+			this.m_grpLAME.Controls.Add(this.m_lblStereo);
+			this.m_grpLAME.Controls.Add(this.m_txtSurround);
+			this.m_grpLAME.Controls.Add(this.m_lblSurround);
+			this.m_grpLAME.Controls.Add(this.m_txtCutoff);
+			this.m_grpLAME.Controls.Add(this.m_lblCutoff);
+			this.m_grpLAME.Controls.Add(this.m_txtBitRateLAME);
+			this.m_grpLAME.Controls.Add(this.m_lblBitRateLAME);
+			this.m_grpLAME.Controls.Add(this.m_txtEncoder);
+			this.m_grpLAME.Controls.Add(this.m_lblEncoder);
+			this.m_grpLAME.Location = new System.Drawing.Point(359, 32);
+			this.m_grpLAME.Name = "m_grpLAME";
+			this.m_grpLAME.Size = new System.Drawing.Size(252, 150);
+			this.m_grpLAME.TabIndex = 25;
+			this.m_grpLAME.TabStop = false;
+			this.m_grpLAME.Text = "LAME Tag";
+			// 
+			// m_txtStereo
+			// 
+			this.m_txtStereo.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_txtStereo.Location = new System.Drawing.Point(62, 97);
+			this.m_txtStereo.Name = "m_txtStereo";
+			this.m_txtStereo.ReadOnly = true;
+			this.m_txtStereo.Size = new System.Drawing.Size(180, 20);
+			this.m_txtStereo.TabIndex = 7;
+			// 
+			// m_lblStereo
+			// 
+			this.m_lblStereo.AutoSize = true;
+			this.m_lblStereo.Location = new System.Drawing.Point(16, 100);
+			this.m_lblStereo.Name = "m_lblStereo";
+			this.m_lblStereo.Size = new System.Drawing.Size(41, 13);
+			this.m_lblStereo.TabIndex = 6;
+			this.m_lblStereo.Text = "Stereo:";
+			// 
+			// m_txtSurround
+			// 
+			this.m_txtSurround.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_txtSurround.Location = new System.Drawing.Point(62, 123);
+			this.m_txtSurround.Name = "m_txtSurround";
+			this.m_txtSurround.ReadOnly = true;
+			this.m_txtSurround.Size = new System.Drawing.Size(180, 20);
+			this.m_txtSurround.TabIndex = 9;
+			// 
+			// m_lblSurround
+			// 
+			this.m_lblSurround.AutoSize = true;
+			this.m_lblSurround.Location = new System.Drawing.Point(5, 126);
+			this.m_lblSurround.Name = "m_lblSurround";
+			this.m_lblSurround.Size = new System.Drawing.Size(53, 13);
+			this.m_lblSurround.TabIndex = 8;
+			this.m_lblSurround.Text = "Surround:";
+			// 
+			// m_txtCutoff
+			// 
+			this.m_txtCutoff.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_txtCutoff.Location = new System.Drawing.Point(62, 71);
+			this.m_txtCutoff.Name = "m_txtCutoff";
+			this.m_txtCutoff.ReadOnly = true;
+			this.m_txtCutoff.Size = new System.Drawing.Size(180, 20);
+			this.m_txtCutoff.TabIndex = 5;
+			// 
+			// m_lblCutoff
+			// 
+			this.m_lblCutoff.AutoSize = true;
+			this.m_lblCutoff.Location = new System.Drawing.Point(19, 74);
+			this.m_lblCutoff.Name = "m_lblCutoff";
+			this.m_lblCutoff.Size = new System.Drawing.Size(38, 13);
+			this.m_lblCutoff.TabIndex = 4;
+			this.m_lblCutoff.Text = "Cutoff:";
+			// 
+			// m_txtBitRateLAME
+			// 
+			this.m_txtBitRateLAME.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_txtBitRateLAME.Location = new System.Drawing.Point(62, 45);
+			this.m_txtBitRateLAME.Name = "m_txtBitRateLAME";
+			this.m_txtBitRateLAME.ReadOnly = true;
+			this.m_txtBitRateLAME.Size = new System.Drawing.Size(180, 20);
+			this.m_txtBitRateLAME.TabIndex = 3;
+			// 
+			// m_lblBitRateLAME
+			// 
+			this.m_lblBitRateLAME.AutoSize = true;
+			this.m_lblBitRateLAME.Location = new System.Drawing.Point(9, 48);
+			this.m_lblBitRateLAME.Name = "m_lblBitRateLAME";
+			this.m_lblBitRateLAME.Size = new System.Drawing.Size(48, 13);
+			this.m_lblBitRateLAME.TabIndex = 2;
+			this.m_lblBitRateLAME.Text = "Bit Rate:";
+			// 
+			// m_txtEncoder
+			// 
+			this.m_txtEncoder.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_txtEncoder.Location = new System.Drawing.Point(62, 19);
+			this.m_txtEncoder.Name = "m_txtEncoder";
+			this.m_txtEncoder.ReadOnly = true;
+			this.m_txtEncoder.Size = new System.Drawing.Size(180, 20);
+			this.m_txtEncoder.TabIndex = 1;
+			// 
+			// m_lblEncoder
+			// 
+			this.m_lblEncoder.AutoSize = true;
+			this.m_lblEncoder.Location = new System.Drawing.Point(7, 23);
+			this.m_lblEncoder.Name = "m_lblEncoder";
+			this.m_lblEncoder.Size = new System.Drawing.Size(50, 13);
+			this.m_lblEncoder.TabIndex = 0;
+			this.m_lblEncoder.Text = "Encoder:";
+			// 
 			// m_btnShowFolder
 			// 
 			this.m_btnShowFolder.Location = new System.Drawing.Point(158, 214);
@@ -743,7 +859,7 @@ namespace MP3Player
 			this.m_btnRefresh.Name = "m_btnRefresh";
 			this.m_btnRefresh.Size = new System.Drawing.Size(56, 20);
 			this.m_btnRefresh.TabIndex = 3;
-			this.m_btnRefresh.Text = "Refresh";
+			this.m_btnRefresh.Text = "&Refresh";
 			this.m_btnRefresh.UseVisualStyleBackColor = true;
 			this.m_btnRefresh.Click += new System.EventHandler(this.m_btnRefresh_Click);
 			// 
@@ -781,122 +897,6 @@ namespace MP3Player
 			this.m_btnClose.Text = "Close";
 			this.m_btnClose.UseVisualStyleBackColor = true;
 			this.m_btnClose.Click += new System.EventHandler(this.m_btnClose_Click);
-			// 
-			// m_grpLAME
-			// 
-			this.m_grpLAME.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.m_grpLAME.Controls.Add(this.m_txtStereo);
-			this.m_grpLAME.Controls.Add(this.m_lblStereo);
-			this.m_grpLAME.Controls.Add(this.m_txtSurround);
-			this.m_grpLAME.Controls.Add(this.m_lblSurround);
-			this.m_grpLAME.Controls.Add(this.m_txtCutoff);
-			this.m_grpLAME.Controls.Add(this.m_lblCutoff);
-			this.m_grpLAME.Controls.Add(this.m_txtBitRateLAME);
-			this.m_grpLAME.Controls.Add(this.m_lblBitRateLAME);
-			this.m_grpLAME.Controls.Add(this.m_txtEncoder);
-			this.m_grpLAME.Controls.Add(this.m_lblEncoder);
-			this.m_grpLAME.Location = new System.Drawing.Point(359, 32);
-			this.m_grpLAME.Name = "m_grpLAME";
-			this.m_grpLAME.Size = new System.Drawing.Size(252, 150);
-			this.m_grpLAME.TabIndex = 25;
-			this.m_grpLAME.TabStop = false;
-			this.m_grpLAME.Text = "LAME Tag";
-			// 
-			// m_txtEncoder
-			// 
-			this.m_txtEncoder.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.m_txtEncoder.Location = new System.Drawing.Point(62, 19);
-			this.m_txtEncoder.Name = "m_txtEncoder";
-			this.m_txtEncoder.ReadOnly = true;
-			this.m_txtEncoder.Size = new System.Drawing.Size(180, 20);
-			this.m_txtEncoder.TabIndex = 1;
-			// 
-			// m_lblEncoder
-			// 
-			this.m_lblEncoder.AutoSize = true;
-			this.m_lblEncoder.Location = new System.Drawing.Point(7, 23);
-			this.m_lblEncoder.Name = "m_lblEncoder";
-			this.m_lblEncoder.Size = new System.Drawing.Size(50, 13);
-			this.m_lblEncoder.TabIndex = 0;
-			this.m_lblEncoder.Text = "Encoder:";
-			// 
-			// m_lblBitRateLAME
-			// 
-			this.m_lblBitRateLAME.AutoSize = true;
-			this.m_lblBitRateLAME.Location = new System.Drawing.Point(9, 48);
-			this.m_lblBitRateLAME.Name = "m_lblBitRateLAME";
-			this.m_lblBitRateLAME.Size = new System.Drawing.Size(48, 13);
-			this.m_lblBitRateLAME.TabIndex = 2;
-			this.m_lblBitRateLAME.Text = "Bit Rate:";
-			// 
-			// m_txtBitRateLAME
-			// 
-			this.m_txtBitRateLAME.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.m_txtBitRateLAME.Location = new System.Drawing.Point(62, 45);
-			this.m_txtBitRateLAME.Name = "m_txtBitRateLAME";
-			this.m_txtBitRateLAME.ReadOnly = true;
-			this.m_txtBitRateLAME.Size = new System.Drawing.Size(180, 20);
-			this.m_txtBitRateLAME.TabIndex = 3;
-			// 
-			// m_lblCutoff
-			// 
-			this.m_lblCutoff.AutoSize = true;
-			this.m_lblCutoff.Location = new System.Drawing.Point(19, 74);
-			this.m_lblCutoff.Name = "m_lblCutoff";
-			this.m_lblCutoff.Size = new System.Drawing.Size(38, 13);
-			this.m_lblCutoff.TabIndex = 4;
-			this.m_lblCutoff.Text = "Cutoff:";
-			// 
-			// m_txtCutoff
-			// 
-			this.m_txtCutoff.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.m_txtCutoff.Location = new System.Drawing.Point(62, 71);
-			this.m_txtCutoff.Name = "m_txtCutoff";
-			this.m_txtCutoff.ReadOnly = true;
-			this.m_txtCutoff.Size = new System.Drawing.Size(180, 20);
-			this.m_txtCutoff.TabIndex = 5;
-			// 
-			// m_lblSurround
-			// 
-			this.m_lblSurround.AutoSize = true;
-			this.m_lblSurround.Location = new System.Drawing.Point(5, 126);
-			this.m_lblSurround.Name = "m_lblSurround";
-			this.m_lblSurround.Size = new System.Drawing.Size(53, 13);
-			this.m_lblSurround.TabIndex = 8;
-			this.m_lblSurround.Text = "Surround:";
-			// 
-			// m_txtSurround
-			// 
-			this.m_txtSurround.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.m_txtSurround.Location = new System.Drawing.Point(62, 123);
-			this.m_txtSurround.Name = "m_txtSurround";
-			this.m_txtSurround.ReadOnly = true;
-			this.m_txtSurround.Size = new System.Drawing.Size(180, 20);
-			this.m_txtSurround.TabIndex = 9;
-			// 
-			// m_lblStereo
-			// 
-			this.m_lblStereo.AutoSize = true;
-			this.m_lblStereo.Location = new System.Drawing.Point(16, 100);
-			this.m_lblStereo.Name = "m_lblStereo";
-			this.m_lblStereo.Size = new System.Drawing.Size(41, 13);
-			this.m_lblStereo.TabIndex = 6;
-			this.m_lblStereo.Text = "Stereo:";
-			// 
-			// m_txtStereo
-			// 
-			this.m_txtStereo.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.m_txtStereo.Location = new System.Drawing.Point(62, 97);
-			this.m_txtStereo.Name = "m_txtStereo";
-			this.m_txtStereo.ReadOnly = true;
-			this.m_txtStereo.Size = new System.Drawing.Size(180, 20);
-			this.m_txtStereo.TabIndex = 7;
 			// 
 			// FrmMetadata
 			// 

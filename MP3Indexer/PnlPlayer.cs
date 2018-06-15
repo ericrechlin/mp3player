@@ -1,11 +1,12 @@
+// Copyright 2013-2016 Eric Rechlin
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Drawing;
 using System.Data;
+using System.Drawing;
+using System.IO;
 using System.Text;
 using System.Windows.Forms;
-using System.IO;
 
 namespace MP3Player
 {
@@ -120,7 +121,6 @@ namespace MP3Player
 					{
 						Stop();
 					}
-					m_media.Dispose();
 				}
 
 				if (m_lviCurrent != null)
@@ -269,99 +269,99 @@ namespace MP3Player
 			return true;
 		}
 
+		/// <summary>
+		/// Shows a popup notification in the corner of the screen with track information.
+		/// </summary>
 		public void ShowToastNotification()
 		{
-			if (MediaUtil.Settings.ShowToastNotifications)
+			FrmToastNotification frm = new FrmToastNotification();
+
+			// Resize the notification based on configuration
+			int nSizeDifference = MediaUtil.Settings.ToastSize - frm.Width;
+			frm.Width += nSizeDifference;
+			frm.Height += nSizeDifference;
+
+			// Show the information on the notification
+			frm.ShowAlbumArt(m_imgCurrent);
+			frm.ShowTrackInfo(m_trackInfo);
+			frm.StartPosition = FormStartPosition.Manual;
+
+			// Determine which screen to put it in based on configuration
+			Screen screen;
+			if (MediaUtil.Settings.ToastScreen == PlayerSettings.Screens.Any)
 			{
-				FrmToastNotification frm = new FrmToastNotification();
-
-				// Resize the notification based on configuration
-				int nSizeDifference = MediaUtil.Settings.ToastSize - frm.Width;
-				frm.Width += nSizeDifference;
-				frm.Height += nSizeDifference;
-
-				// Show the information on the notification
-				frm.ShowAlbumArt(m_imgCurrent);
-				frm.ShowTrackInfo(m_trackInfo);
-				frm.StartPosition = FormStartPosition.Manual;
-
-				// Determine which screen to put it in based on configuration
-				Screen screen;
-				if (MediaUtil.Settings.ToastScreen == PlayerSettings.Screens.Any)
+				// Find the screen that more-or-less matches the corner requested
+				screen = Screen.PrimaryScreen;
+				foreach (Screen screenCheck in Screen.AllScreens)
 				{
-					// Find the screen that more-or-less matches the corner requested
-					screen = Screen.PrimaryScreen;
-					foreach (Screen screenCheck in Screen.AllScreens)
+					if ((MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperLeft ||
+						MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerLeft) &&
+						screenCheck.Bounds.Left < screen.Bounds.Left)
 					{
-						if ((MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperLeft ||
-							MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerLeft) &&
-							screenCheck.Bounds.Left < screen.Bounds.Left)
-						{
-							// Found (and need) a screen more to the left
-							screen = screenCheck;
-						}
-						else if ((MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperRight ||
-							MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerRight) &&
-							screenCheck.Bounds.Right > screen.Bounds.Right)
-						{
-							// Found (and need) a screen more to the right
-							screen = screenCheck;
-						}
-						else if ((MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperRight ||
-							MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperLeft) &&
-							screenCheck.Bounds.Top + 400 < screen.Bounds.Top)
-						{
-							// Found (and need) a screen more to the top (by at least 400 pixels to avoid the common case of slightly different heights side-by-side)
-							screen = screenCheck;
-						}
-						else if ((MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerRight ||
-							MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerLeft) &&
-							screenCheck.Bounds.Bottom - 400 > screen.Bounds.Bottom)
-						{
-							// Found (and need) a screen more to the bottom (by at least 400 pixels to avoid the common case of slightly different heights side-by-side)
-							screen = screenCheck;
-						}
+						// Found (and need) a screen more to the left
+						screen = screenCheck;
+					}
+					else if ((MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperRight ||
+						MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerRight) &&
+						screenCheck.Bounds.Right > screen.Bounds.Right)
+					{
+						// Found (and need) a screen more to the right
+						screen = screenCheck;
+					}
+					else if ((MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperRight ||
+						MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperLeft) &&
+						screenCheck.Bounds.Top + 400 < screen.Bounds.Top)
+					{
+						// Found (and need) a screen more to the top (by at least 400 pixels to avoid the common case of slightly different heights side-by-side)
+						screen = screenCheck;
+					}
+					else if ((MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerRight ||
+						MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerLeft) &&
+						screenCheck.Bounds.Bottom - 400 > screen.Bounds.Bottom)
+					{
+						// Found (and need) a screen more to the bottom (by at least 400 pixels to avoid the common case of slightly different heights side-by-side)
+						screen = screenCheck;
 					}
 				}
-				else if (MediaUtil.Settings.ToastScreen == PlayerSettings.Screens.Primary)
-				{
-					screen = Screen.PrimaryScreen;
-				}
-				else //if (MediaUtil.Settings.ToastScreen == PlayerSettings.Screens.Current)
-				{
-					screen = Screen.FromControl(this);
-				}
+			}
+			else if (MediaUtil.Settings.ToastScreen == PlayerSettings.Screens.Primary)
+			{
+				screen = Screen.PrimaryScreen;
+			}
+			else //if (MediaUtil.Settings.ToastScreen == PlayerSettings.Screens.Current)
+			{
+				screen = Screen.FromControl(this);
+			}
 
-				// Determine which corner to put it in based on configuration
-				int nInset = 2;
-				int nRightmost = screen.WorkingArea.Width - frm.Width;
-				int nBottommost = screen.WorkingArea.Height - frm.Height;
-				if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperLeft)
-				{
-					frm.Location = new Point(nInset, nInset);
-				}
-				else if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperRight)
-				{
-					frm.Location = new Point(nRightmost - nInset, nInset);
-				}
-				else if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerLeft)
-				{
-					frm.Location = new Point(nInset, nBottommost - nInset);
-				}
-				else //if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerRight)
-				{
-					frm.Location = new Point(nRightmost - nInset, nBottommost - nInset);
-				}
+			// Determine which corner to put it in based on configuration
+			int nInset = 2;
+			int nRightmost = screen.WorkingArea.Width - frm.Width;
+			int nBottommost = screen.WorkingArea.Height - frm.Height;
+			if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperLeft)
+			{
+				frm.Location = new Point(nInset, nInset);
+			}
+			else if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.UpperRight)
+			{
+				frm.Location = new Point(nRightmost - nInset, nInset);
+			}
+			else if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerLeft)
+			{
+				frm.Location = new Point(nInset, nBottommost - nInset);
+			}
+			else //if (MediaUtil.Settings.ToastLocation == PlayerSettings.Corners.LowerRight)
+			{
+				frm.Location = new Point(nRightmost - nInset, nBottommost - nInset);
+			}
 
-				bool bMainFormIsActive = WindowsShell.ApplicationIsActivated();
-				Form frmActive = Form.ActiveForm;
-				frm.Show();
-				frm.TopMost = true;
+			bool bMainFormIsActive = WindowsShell.ApplicationIsActivated();
+			Form frmActive = Form.ActiveForm;
+			frm.Show();
+			frm.TopMost = true;
 
-				if (bMainFormIsActive)
-				{
-					frmActive.Activate();
-				}
+			if (bMainFormIsActive)
+			{
+				frmActive.Activate();
 			}
 		}
 
@@ -370,6 +370,11 @@ namespace MP3Player
 		/// </summary>
 		public void Play()
 		{
+			if (m_media == null)
+			{
+				OpenMedia(m_lviCurrent, false);
+			}
+
 			m_media.Muted = m_chkMute.Checked;
 			m_media.Play();
 			m_tmrPlaying.Start();
@@ -380,7 +385,10 @@ namespace MP3Player
 			m_btnStop.Enabled = true;
 			m_btnStop.BackgroundImage = global::MP3Player.Properties.Resources.stop_bw;
 
-			ShowToastNotification();
+			if (MediaUtil.Settings.ShowToastNotifications)
+			{
+				ShowToastNotification();
+			}
 
 			OnPlaying(new EventArgs());
 		}
@@ -390,6 +398,11 @@ namespace MP3Player
 		/// </summary>
 		public void Pause()
 		{
+			if (m_media == null)
+			{
+				return;
+			}
+
 			m_media.Pause();
 			m_btnPlay.Enabled = true;
 			m_btnPlay.BackgroundImage = global::MP3Player.Properties.Resources.play_bw;
@@ -406,6 +419,11 @@ namespace MP3Player
 		/// </summary>
 		public void Stop()
 		{
+			if (m_media == null)
+			{
+				return;
+			}
+
 			m_media.Stop();
 			m_tmrPlaying_Tick(null, null);
 			m_tmrPlaying.Stop();
@@ -419,7 +437,7 @@ namespace MP3Player
 			this.Text = "MP3 Player";
 
 			m_media.Dispose();
-			m_media = new MediaInterface();
+			m_media = null;
 
 			OnStopped(new EventArgs());
 		}
@@ -583,6 +601,11 @@ namespace MP3Player
 			}
 			set
 			{
+				if (m_media == null)
+				{
+					return;
+				}
+
 				m_trkSeekBar.Value = m_trkSeekBar.Minimum + (int)(value * (m_trkSeekBar.Maximum - m_trkSeekBar.Minimum));
 				m_media.Seek(m_trkSeekBar.Value);
 			}
@@ -924,8 +947,8 @@ namespace MP3Player
 				int nPos = m_media.GetCurrentPosition();
 				DisplayTrackTime(nPos);
 
-				// Track play count if it's played at least 20% of the track
-				if (MediaUtil.Settings.TrackPlayCounts && !m_media.HasPlayedEnough && (100 * m_trkSeekBar.Value / m_trkSeekBar.Maximum) > MediaUtil.Settings.TrackPlayCountsPercent)
+				// Track play count if it's played at least the specified percentage (default is 20%) of the track
+				if (MediaUtil.Settings.TrackPlayCounts && !m_media.HasPlayedEnough && m_trkSeekBar.Maximum != 0 && (100 * m_trkSeekBar.Value / m_trkSeekBar.Maximum) > MediaUtil.Settings.TrackPlayCountsPercent)
 				{
 					m_media.HasPlayedEnough = true;
 					MediaLibrary.CountPlay(m_trackInfo);

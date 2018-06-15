@@ -1,25 +1,74 @@
+// Copyright 2013-2016 Eric Rechlin
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Data.Common;
 using System.Data.SQLite;
 using System.Data;
+using System.Globalization;
 using System.IO;
+using System.Text;
 using System.Windows.Forms;
-using System.Data.Common;
 
 namespace MP3Player
 {
 	public class MediaLibrary
 	{
-		//string static m_sMySQLConString = "Dsn=PatentDatabase;description=MySQL on localhost;server=localhost;uid=root;database=music;port=3306;Option=1048576";
-		//private static OdbcConnection m_connection = new OdbcConnection(m_sMySQLConString);
-		private static SQLiteConnection m_connection = new SQLiteConnection("Data Source=music.db");
+		private static SQLiteConnection m_connection = null;
 		private static List<string> m_asErrors = new List<string>();
+
+		/// <summary />
+		/// Defines a collation that ignores both case and accents.  Only works for "=" (SQLLite does not use collations for "LIKE").
+		/// To use, add " collate UTF8CIAI" to the query.
+		/// To initialize, use SQLiteFunction.RegisterFunction() before all connections are open.
+		/// </summary />
+		[SQLiteFunction(FuncType = FunctionType.Collation, Name = "UTF8CIAI")]
+		public class SQLiteCaseInsensitiveAccentInsensitiveCollation : SQLiteFunction
+		{
+			public override int Compare(string s1, string s2)
+			{
+				return string.Compare(s1, s2, CultureInfo.CurrentCulture, CompareOptions.IgnoreNonSpace | CompareOptions.IgnoreCase);
+			}
+		}
+
+		/// <summary />
+		/// Defines a scalar function that removes all accents.
+		/// To use, add "noaccent(...)" to the query.
+		/// To initialize, use SQLiteFunction.RegisterFunction() before all connections are open.
+		/// </summary />
+		[SQLiteFunction(FuncType = FunctionType.Scalar, Name = "NOACCENT")]
+		public class SQLiteNoAccentFunction : SQLiteFunction
+		{
+			public override object Invoke(object[] args)
+			{
+				return MediaLibrary.ToASCII((string)args[0]);
+			}
+		}
+
+		internal static string ToASCII(string s)
+		{
+			char[] charsOriginal = s.ToCharArray();
+			char[] charsEncoded = Encoding.UTF8.GetChars(Encoding.GetEncoding("ISO-8859-8").GetBytes(s));
+			for (int i = 0; i < charsEncoded.Length; i++)
+			{
+				int nCode = (int)charsEncoded[i];
+				if (nCode == 63 || nCode == 65533)
+				{
+					charsEncoded[i] = charsOriginal[i];
+				}
+			}
+			return new string(charsEncoded);
+		}
 
 		public static SQLiteConnection Database
 		{
 			get
 			{
+				if (m_connection == null)
+				{
+					SQLiteFunction.RegisterFunction(typeof(SQLiteCaseInsensitiveAccentInsensitiveCollation));
+					SQLiteFunction.RegisterFunction(typeof(SQLiteNoAccentFunction));
+					m_connection = new SQLiteConnection("Data Source=music.db");
+				}
 				if (m_connection.State != ConnectionState.Open)
 				{
 					Directory.SetCurrentDirectory(Program.WorkingDirectory);
@@ -81,7 +130,8 @@ namespace MP3Player
 							return false;
 						}
 
-						sSQL = "update TRACKS set ARTIST = " + FormatSQL(t.Artist) + ", TITLE = " + FormatSQL(t.Title) + ", ALBUM = " + FormatSQL(t.Album) + ", TRACK = " +
+						sSQL = "update TRACKS set ARTIST = " + FormatSQL(t.Artist) + ", ARTIST_AI = " + FormatSQL(ToASCII(t.Artist)) + ", TITLE = " + FormatSQL(t.Title) +
+							", TITLE_AI = " + FormatSQL(ToASCII(t.Title)) + ", ALBUM = " + FormatSQL(t.Album) + ", ALBUM_AI = " + FormatSQL(ToASCII(t.Album)) + ", TRACK = " +
 							FormatSQL(t.Track) + ", YEAR = " + FormatSQL(t.Year) + ", GENRE = " + FormatSQL(t.Genre) + ", DURATION = " + FormatSQL(t.Duration) + ", BITRATE = " +
 							FormatSQL(t.BitRate) + ", HASH = " + FormatSQL(t.Hash) + " where FILENAME = "  + FormatSQL(sFile);
 						ExecuteNonQuery(sSQL);
@@ -97,8 +147,9 @@ namespace MP3Player
 				}
 
 				sSQL = "insert into TRACKS (" +
-					"ARTIST, TITLE, ALBUM, TRACK, YEAR, GENRE, DURATION, BITRATE, FILENAME, HASH) values (" +
-					FormatSQL(t.Artist) + ", " + FormatSQL(t.Title) + ", " + FormatSQL(t.Album) + ", " + FormatSQL(t.Track) + ", " + FormatSQL(t.Year) + ", " +
+					"ARTIST, ARTIST_AI, TITLE, TITLE_AI, ALBUM, ALBUM_AI, TRACK, YEAR, GENRE, DURATION, BITRATE, FILENAME, HASH) values (" +
+					FormatSQL(t.Artist) + ", " + FormatSQL(ToASCII(t.Artist)) + ", " + FormatSQL(t.Title) + ", " + FormatSQL(ToASCII(t.Title)) + ", " + 
+					FormatSQL(t.Album) + ", " + FormatSQL(ToASCII(t.Album)) + ", " + FormatSQL(t.Track) + ", " + FormatSQL(t.Year) + ", " +
 					FormatSQL(t.Genre) + ", " + FormatSQL(t.Duration) + ", " + FormatSQL(t.BitRate) + ", " + FormatSQL(sFile) + ", " + FormatSQL(t.Hash) + ")";
 
 				ExecuteNonQuery(sSQL);
@@ -219,7 +270,7 @@ namespace MP3Player
 				StringBuilder sbInnerClause = new StringBuilder();
 				if ((item.Fields & SearchFields.Title) != SearchFields.None)
 				{
-					sbInnerClause.Append("TITLE like " + MediaLibrary.FormatSQL(item.Term, true));
+					sbInnerClause.Append("T.TITLE_AI like " + MediaLibrary.FormatSQL(ToASCII(item.Term), true));
 				}
 
 				if ((item.Fields & SearchFields.Artist) != SearchFields.None)
@@ -229,7 +280,7 @@ namespace MP3Player
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("ARTIST like " + MediaLibrary.FormatSQL(item.Term, true));
+					sbInnerClause.Append("T.ARTIST_AI like " + MediaLibrary.FormatSQL(ToASCII(item.Term), true));
 				}
 
 				if ((item.Fields & SearchFields.Album) != SearchFields.None)
@@ -239,7 +290,7 @@ namespace MP3Player
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("ALBUM like " + MediaLibrary.FormatSQL(item.Term, true));
+					sbInnerClause.Append("T.ALBUM_AI like " + MediaLibrary.FormatSQL(ToASCII(item.Term), true));
 				}
 
 				if ((item.Fields & SearchFields.Year) != SearchFields.None)
@@ -249,7 +300,29 @@ namespace MP3Player
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("YEAR like " + MediaLibrary.FormatSQL(item.Term, true));
+					sbInnerClause.Append("T.YEAR like " + MediaLibrary.FormatSQL(item.Term, true));
+
+					string[] asYears = item.Term.Split('-');
+					if (asYears.Length == 2)
+					{
+						if (sbInnerClause.Length > 0)
+						{
+							sbInnerClause.Append(" or ");
+						}
+
+						int nFrom;
+						if (!Int32.TryParse(asYears[0], out nFrom))
+						{
+							nFrom = 0;
+						}
+						int nTo;
+						if (!Int32.TryParse(asYears[1], out nTo))
+						{
+							nTo = 9999;
+						}
+
+						sbInnerClause.Append("T.YEAR between " + nFrom + " and " + nTo);
+					}
 				}
 
 				if ((item.Fields & SearchFields.Genre) != SearchFields.None)
@@ -259,7 +332,7 @@ namespace MP3Player
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("GENRE like " + MediaLibrary.FormatSQL(item.Term, true));
+					sbInnerClause.Append("T.GENRE like " + MediaLibrary.FormatSQL(item.Term, true));
 				}
 
 				if ((item.Fields & SearchFields.Filename) != SearchFields.None)
@@ -269,7 +342,7 @@ namespace MP3Player
 						sbInnerClause.Append(" or ");
 					}
 
-					sbInnerClause.Append("FILENAME like " + MediaLibrary.FormatSQL(item.Term, true));
+					sbInnerClause.Append("T.FILENAME like " + MediaLibrary.FormatSQL(item.Term, true));
 				}
 
 				sbWhereClause.Append(sbInnerClause.ToString());
@@ -423,6 +496,8 @@ namespace MP3Player
 		{
 			int nCount = 0;
 			bool bValidate = false;
+			ProgressMonitorArgs e = new ProgressMonitorArgs(1, nCount, "Examining files...");
+			userInterface.ShowProgress(System.Threading.Thread.CurrentThread, e);
 
 			// If sPath exists in library, validate duplicates
 			string sSQL = "select FILENAME from TRACKS where FILENAME like " + FormatSQL(sPath, true);
@@ -448,7 +523,7 @@ namespace MP3Player
 			{
 				AddFileToLibrary(sFile, bValidate, bForceHashRecalc);
 				nCount++;
-				ProgressMonitorArgs e = new ProgressMonitorArgs(asFiles.Length, nCount, sFile);
+				e = new ProgressMonitorArgs(asFiles.Length, nCount, sFile);
 				userInterface.ShowProgress(System.Threading.Thread.CurrentThread, e);
 
 				if (nCount % 500 == 0)
@@ -465,6 +540,10 @@ namespace MP3Player
 		/// <param name="sFile"></param>
 		public static void RefreshLibraryForPath(IProgressMonitor userInterface, string sPath, bool bRefreshTags)
 		{
+			int nCount = 0;
+			ProgressMonitorArgs e = new ProgressMonitorArgs(1, nCount, "Examining files...");
+			userInterface.ShowProgress(System.Threading.Thread.CurrentThread, e);
+
 			// Get list of all files in path
 			string[] asFiles = Directory.GetFiles(sPath, "*.mp3", SearchOption.AllDirectories);
 
@@ -483,7 +562,6 @@ namespace MP3Player
 			sSQL = "delete from TRACKS where FILENAME like " + FormatSQL(sPath + "%") + " and FILENAME not in (select FILENAME from TRACKS_TEMP)";
 			ExecuteNonQuery(sSQL);
 
-			int nCount = 0;
 			if (bRefreshTags)
 			{
 				// Refresh tags of remaining files in track database (where path matches given path)
@@ -499,7 +577,7 @@ namespace MP3Player
 							UpdateTrackInfo(t);
 						}
 						nCount++;
-						ProgressMonitorArgs e = new ProgressMonitorArgs(asFiles.Length, nCount, sFile);
+						e = new ProgressMonitorArgs(asFiles.Length, nCount, sFile);
 						userInterface.ShowProgress(System.Threading.Thread.CurrentThread, e);
 					}
 				}
@@ -514,7 +592,7 @@ namespace MP3Player
 					{
 						int nRecords = Convert.ToInt32(reader["RECORDS"]);
 						nCount += nRecords;
-						ProgressMonitorArgs e = new ProgressMonitorArgs(asFiles.Length, nCount, "Skipping existing files...");
+						e = new ProgressMonitorArgs(asFiles.Length, nCount, "Skipping existing files...");
 						userInterface.ShowProgress(System.Threading.Thread.CurrentThread, e);
 					}
 				}
@@ -533,7 +611,7 @@ namespace MP3Player
 					string sFile = reader["FILENAME"].ToString();
 					AddFileToLibrary(sFile, false, true);
 					nCount++;
-					ProgressMonitorArgs e = new ProgressMonitorArgs(asFiles.Length, nCount, sFile);
+					e = new ProgressMonitorArgs(asFiles.Length, nCount, sFile);
 					userInterface.ShowProgress(System.Threading.Thread.CurrentThread, e);
 				}
 			}
@@ -574,7 +652,8 @@ namespace MP3Player
 		/// <param name="t"></param>
 		private static void UpdateTrackInfo(TrackInfo t)
 		{
-			string sSQL = "update TRACKS set ARTIST = " + FormatSQL(t.Artist) + ", TITLE = " + FormatSQL(t.Title) + ", ALBUM = " + FormatSQL(t.Album) +
+			string sSQL = "update TRACKS set ARTIST = " + FormatSQL(t.Artist) + ", ARTIST_AI = " + FormatSQL(ToASCII(t.Artist)) + ", TITLE = " + FormatSQL(t.Title) +
+				", TITLE_AI = " + FormatSQL(ToASCII(t.Title)) + ", ALBUM = " + FormatSQL(t.Album) + ", ALBUM_AI = " + FormatSQL(ToASCII(t.Album)) +
 				", TRACK = " + FormatSQL(t.Track) + ", YEAR = " + FormatSQL(t.Year) + ", GENRE = " + FormatSQL(t.Genre) + ", DURATION = " + FormatSQL(t.Duration) +
 				", BITRATE = " + FormatSQL(t.BitRate) + " where FILENAME = " + FormatSQL(t.File);
 

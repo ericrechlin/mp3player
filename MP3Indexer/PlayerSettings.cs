@@ -1,9 +1,11 @@
+// Copyright 2013-2016 Eric Rechlin
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Drawing;
-using System.Xml.Serialization;
 using System.IO;
+using System.Text;
+using System.Xml.Serialization;
+using System.Windows.Forms;
 
 namespace MP3Player
 {
@@ -185,6 +187,13 @@ namespace MP3Player
 			set { m_bLastMuted = value; }
 		}
 
+		private Keys m_keyPlayPauseKey = Keys.F8 | Keys.Control | Keys.Alt | Keys.Shift;
+		public Keys PlayPauseKey
+		{
+			get { return m_keyPlayPauseKey; }
+			set { m_keyPlayPauseKey = value; }
+		}
+
 		private string m_sDefaultPlaylistFile = "playlist.m3u8";
 		public string DefaultPlaylistFile
 		{
@@ -234,6 +243,48 @@ namespace MP3Player
 			set { m_bCompactMode = value; }
 		}
 
+		private bool m_bSeekBarInCompactMode = false;
+		public bool SeekBarInCompactMode
+		{
+			get { return m_bSeekBarInCompactMode; }
+			set { m_bSeekBarInCompactMode = value; }
+		}
+
+		private int m_nSeekBarWidthInCompactMode = 60;
+		public int SeekBarWidthInCompactMode
+		{
+			get { return m_nSeekBarWidthInCompactMode; }
+			set { m_nSeekBarWidthInCompactMode = value; }
+		}
+
+		private List<Column> m_aLibraryColumns = new List<Column>();
+		public List<Column> LibraryColumns
+		{
+			get { return m_aLibraryColumns; }
+			set { m_aLibraryColumns = value; }
+		}
+
+		private static List<Column> m_aDefaultLibraryColumns = new List<Column>();
+		public static List<Column> DefaultLibraryColumns
+		{
+			get { return m_aDefaultLibraryColumns; }
+			set { m_aDefaultLibraryColumns = value; }
+		}
+
+		private List<Column> m_aPlaylistColumns = new List<Column>();
+		public List<Column> PlaylistColumns
+		{
+			get { return m_aPlaylistColumns; }
+			set { m_aPlaylistColumns = value; }
+		}
+
+		private static List<Column> m_aDefaultPlaylistColumns = new List<Column>();
+		public static List<Column> DefaultPlaylistColumns
+		{
+			get { return m_aDefaultPlaylistColumns; }
+			set { m_aDefaultPlaylistColumns = value; }
+		}
+
 		public static class Actions
 		{
 			public const string Replace = "replace";
@@ -254,6 +305,106 @@ namespace MP3Player
 			public const string UpperRight = "upper-right";
 			public const string LowerLeft = "lower-left";
 			public const string LowerRight = "lower-right";
+		}
+
+		[Serializable]
+		public struct Column
+		{
+			public string Name;
+			public int Width;
+			public int DisplayIndex;
+
+			public Column(string sName, int nWidth, int nDisplayIndex)
+			{
+				Name = sName;
+				Width = nWidth;
+				DisplayIndex = nDisplayIndex;
+			}
+		}
+
+		static PlayerSettings()
+		{
+			DefaultLibraryColumns.Add(new Column("Artist", 200, 0));
+			DefaultLibraryColumns.Add(new Column("Album", 200, 1));
+			DefaultLibraryColumns.Add(new Column("Title", 200, 2));
+			DefaultLibraryColumns.Add(new Column("Track", 50, 3));
+			DefaultLibraryColumns.Add(new Column("Year", 40, 4));
+			DefaultLibraryColumns.Add(new Column("Bitrate", 45, 5));
+			DefaultLibraryColumns.Add(new Column("Time", 45, 6));
+			DefaultLibraryColumns.Add(new Column("Filename", 500, 7));
+
+			DefaultPlaylistColumns.Add(new Column("#", 40, 0));
+			DefaultPlaylistColumns.Add(new Column("Artist", 200, 1));
+			DefaultPlaylistColumns.Add(new Column("Album", 200, 2));
+			DefaultPlaylistColumns.Add(new Column("Title", 200, 3));
+			DefaultPlaylistColumns.Add(new Column("Track", 50, 4));
+			DefaultPlaylistColumns.Add(new Column("Year", 44, 5));
+			DefaultPlaylistColumns.Add(new Column("Bitrate", 45, 6));
+			DefaultPlaylistColumns.Add(new Column("Time", 45, 7));
+			DefaultPlaylistColumns.Add(new Column("Filename", 500, 8));
+		}
+
+		/// <summary>
+		/// Get current width of the requested library column.  Falls back to the default width if none was specified, or optionally if the width was 0.
+		/// </summary>
+		/// <param name="sColumn"></param>
+		/// <param name="bFindDefault"></param>
+		/// <returns></returns>
+		public Column GetSavedColumn(List<Column> aColumns, List<Column> aDefaultColumns, string sColumn, bool bFindDefault)
+		{
+			Column col = new Column();
+			bool bFound = false;
+			foreach (Column c in aColumns)
+			{
+				if (c.Name == sColumn)
+				{
+					col = c;
+					bFound = true;
+					break;
+				}
+			}
+
+			if ((!bFound || bFindDefault) && col.Width == 0)
+			{
+				// Fall back to default width
+				foreach (Column c in aDefaultColumns)
+				{
+					if (c.Name == sColumn)
+					{
+						col = c;
+						break;
+					}
+				}
+			}
+
+			return col;
+		}
+
+		/// <summary>
+		/// Sets the saved width of the specified column to the user-defined width.
+		/// </summary>
+		/// <param name="sColumn"></param>
+		/// <param name="nWidth"></param>
+		public void SetSavedColumn(List<Column> aColumns, ColumnHeader header)
+		{
+			bool bFound = false;
+			for (int i = 0; i < aColumns.Count; i++)
+			{
+				Column c = aColumns[i];
+				if (c.Name == header.Text)
+				{
+					c.Width = header.Width;
+					c.DisplayIndex = header.DisplayIndex;
+					aColumns[i] = c;
+					bFound = true;
+					break;
+				}
+			}
+
+			if (!bFound)
+			{
+				aColumns.Add(new Column(header.Text, header.Width, header.DisplayIndex));
+			}
 		}
 
 		/// <summary>

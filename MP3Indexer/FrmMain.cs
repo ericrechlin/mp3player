@@ -1,4 +1,4 @@
-
+// Copyright 2013-2016 Eric Rechlin
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -24,8 +24,12 @@ namespace MP3Player
 		private string[] m_asArgs;
 		private NotifyIcon m_trayIcon = new NotifyIcon();
 		private ContextMenuStrip m_mnuMain = new ContextMenuStrip();
-		public static BackgroundWorker Worker = new BackgroundWorker();
+		private string m_sTypedChars = string.Empty;
+		private Timer m_tmrTyping = new Timer();
+
 		public event EventHandler PlaylistChanged;
+
+		public static BackgroundWorker Worker = new BackgroundWorker();
 		private static Icon m_icon;
 		public static string FlaggedClause = "1 = 0"; // "FILENAME like '%Assorted Music%'";
 
@@ -36,6 +40,7 @@ namespace MP3Player
 			m_icon = this.Icon;
 
 			m_lvwColumnSorter = new ListViewColumnSorter();
+			m_lvLibrary.SetSortIcon(m_lvwColumnSorter.SortColumn, SortOrder.Ascending);
 
 			m_asArgs = asArgs;
 
@@ -43,6 +48,14 @@ namespace MP3Player
 
 			m_trayIcon.MouseClick += new MouseEventHandler(m_trayIcon_MouseClick);
 			this.PlaylistChanged += new EventHandler(FrmMain_PlaylistChanged);
+			m_lvLibrary.ColumnHeaderContextMenuShowing += new EventHandler<EventArgs>(m_lvLibrary_ColumnHeaderContextMenuShowing);
+			m_lvLibrary.ContextMenuShowing += new EventHandler<EventArgs>(m_lvLibrary_ContextMenuShowing);
+			m_lvPlaylist.ColumnHeaderContextMenuShowing += new EventHandler<EventArgs>(m_lvPlaylist_ColumnHeaderContextMenuShowing);
+			m_lvPlaylist.ContextMenuShowing += new EventHandler<EventArgs>(m_lvPlaylist_ContextMenuShowing);
+
+			// Let the user wait up to a second between typing keys for jumping to a library item
+			m_tmrTyping.Tick += new EventHandler(m_tmrTyping_Tick);
+			m_tmrTyping.Interval = 1000;
 
 			m_pnlPlayer1.MainForm = this;
 		}
@@ -54,44 +67,8 @@ namespace MP3Player
 		/// </summary>
 		private void BuildMenus()
 		{
-			// Results context menu
-			m_lvLibrary.ContextMenuStrip = new ContextMenuStrip();
-			ToolStripMenuItem mi = new ToolStripMenuItem("Show Containing Folder");
-			mi.Click += new EventHandler(miShowFolder_Click);
-			m_lvLibrary.ContextMenuStrip.Items.Add(mi);
-
-			mi = new ToolStripMenuItem("Enqueue in Playlist");
-			mi.Click += new EventHandler(miEnqueue_Click);
-			m_lvLibrary.ContextMenuStrip.Items.Add(mi);
-
-			mi = new ToolStripMenuItem("View/Edit Metadata");
-			mi.Click += new EventHandler(miLibraryMetadata_Click);
-			m_lvLibrary.ContextMenuStrip.Items.Add(mi);
-
-			mi = new ToolStripMenuItem("Remove From Library and Delete File");
-			mi.Click += new EventHandler(miLibraryDelete_Click);
-			m_lvLibrary.ContextMenuStrip.Items.Add(mi);
-
-			// Playlist context menu
-			m_lvPlaylist.ContextMenuStrip = new ContextMenuStrip();
-			mi = new ToolStripMenuItem("Delete");
-			mi.Click += new EventHandler(miDelete_Click);
-			m_lvPlaylist.ContextMenuStrip.Items.Add(mi);
-
-			mi = new ToolStripMenuItem("Clear Playlist");
-			mi.Click += new EventHandler(miPlaylistClear_Click);
-			m_lvPlaylist.ContextMenuStrip.Items.Add(mi);
-
-			mi = new ToolStripMenuItem("Shuffle");
-			mi.Click += new EventHandler(miShuffle_Click);
-			m_lvPlaylist.ContextMenuStrip.Items.Add(mi);
-
-			mi = new ToolStripMenuItem("View/Edit Metadata");
-			mi.Click += new EventHandler(miPlaylistMetadata_Click);
-			m_lvPlaylist.ContextMenuStrip.Items.Add(mi);
-
 			// Main menu
-			mi = new ToolStripMenuItem("Library Maintenance...");
+			ToolStripMenuItem mi = new ToolStripMenuItem("Library Maintenance...");
 			mi.Click += new EventHandler(m_miLibraryMaint_Click);
 			m_mnuMain.Items.Add(mi);
 
@@ -566,7 +543,7 @@ namespace MP3Player
 		{
 			m_lvLibrary.Items.Clear();
 			string sFlagged = FrmMain.FlaggedClause;
-			string sSQL = "select *, case when " + sFlagged + " then 1 else 0 end as FLAGGED from TRACKS ";
+			string sSQL = "select T.*, coalesce(P.PLAYCOUNT, 0) as PLAYCOUNT, P.LASTPLAY, case when " + sFlagged + " then 1 else 0 end as FLAGGED from TRACKS T left join PLAYS P on T.HASH = P.HASH ";
 
 			SearchFields fields = (m_chkTitle.Checked ? SearchFields.Title : SearchFields.None) |
 				(m_chkArtist.Checked ? SearchFields.Artist : SearchFields.None) |
@@ -578,7 +555,7 @@ namespace MP3Player
 			string sWhere = MediaLibrary.BuildQueryString(m_txtSearch.Text, fields);
 
 			m_sLastWhereClause = sWhere;
-			sSQL += sWhere + " order by ARTIST, ALBUM, cast(TRACK as decimal(10)), TITLE";
+			sSQL += sWhere + " order by T.ARTIST, T.ALBUM, cast(T.TRACK as decimal(10)), T.TITLE";
 
 			this.Cursor = Cursors.WaitCursor;
 			DateTime dtStart = DateTime.Now;
@@ -597,6 +574,7 @@ namespace MP3Player
 						t.Title = reader["TITLE"].ToString();
 						t.Track = reader["TRACK"].ToString();
 						t.Hash = reader["HASH"].ToString();
+						t.PlayCount = Convert.ToInt32(reader["PLAYCOUNT"]);
 						t.Flagged = reader["FLAGGED"].ToString() != "0";
 						if (reader["YEAR"] == DBNull.Value)
 						{
@@ -618,6 +596,11 @@ namespace MP3Player
 						if (reader["DURATION"] != DBNull.Value)
 						{
 							t.Duration = Convert.ToInt32(reader["DURATION"]);
+						}
+
+						if (reader["LASTPLAY"] != DBNull.Value)
+						{
+							t.LastPlay = Convert.ToDateTime(reader["LASTPLAY"]);
 						}
 
 						string sFile = reader["FILENAME"].ToString();
@@ -721,8 +704,6 @@ namespace MP3Player
 		/// <param name="e"></param>
 		private void miDelete_Click(object sender, EventArgs e)
 		{
-			m_lvPlaylist.ContextMenuStrip.Close();
-
 			DeleteSelectedPlaylistItems();
 		}
 
@@ -733,8 +714,6 @@ namespace MP3Player
 		/// <param name="e"></param>
 		private void miPlaylistClear_Click(object sender, EventArgs e)
 		{
-			m_lvPlaylist.ContextMenuStrip.Close();
-
 			m_lvPlaylist.Items.Clear();
 			OnPlaylistChanged(new EventArgs());
 		}
@@ -746,7 +725,6 @@ namespace MP3Player
 		/// <param name="e"></param>
 		private void miShuffle_Click(object sender, EventArgs e)
 		{
-			m_lvPlaylist.ContextMenuStrip.Close();
 			List<ListViewItem> items = new List<ListViewItem>();
 			foreach (ListViewItem item in m_lvPlaylist.Items)
 			{
@@ -782,7 +760,6 @@ namespace MP3Player
 		/// <param name="e"></param>
 		private void miPlaylistMetadata_Click(object sender, EventArgs e)
 		{
-			m_lvPlaylist.ContextMenuStrip.Close();
 			ListViewItem item = m_lvPlaylist.SelectedItems[0];
 
 			FrmMetadata frm = new FrmMetadata();
@@ -813,6 +790,32 @@ namespace MP3Player
 			if (e.Button == MouseButtons.Right && m_lvPlaylist.SelectedItems.Count > 0)
 			{
 				m_lvPlaylist.ContextMenuStrip.Show(m_lvPlaylist, new Point(e.X, e.Y));
+			}
+		}
+
+		private void m_lvPlaylist_ContextMenuShowing(object sender, EventArgs e)
+		{
+			if (m_lvPlaylist.SelectedItems.Count > 0)
+			{
+				// Playlist context menu
+				ContextMenuStrip mnuPlaylistBody = new ContextMenuStrip();
+				ToolStripMenuItem mi = new ToolStripMenuItem("Delete");
+				mi.Click += new EventHandler(miDelete_Click);
+				mnuPlaylistBody.Items.Add(mi);
+
+				mi = new ToolStripMenuItem("Clear Playlist");
+				mi.Click += new EventHandler(miPlaylistClear_Click);
+				mnuPlaylistBody.Items.Add(mi);
+
+				mi = new ToolStripMenuItem("Shuffle");
+				mi.Click += new EventHandler(miShuffle_Click);
+				mnuPlaylistBody.Items.Add(mi);
+
+				mi = new ToolStripMenuItem("View/Edit Metadata");
+				mi.Click += new EventHandler(miPlaylistMetadata_Click);
+				mnuPlaylistBody.Items.Add(mi);
+
+				mnuPlaylistBody.Show(Control.MousePosition);
 			}
 		}
 
@@ -873,7 +876,6 @@ namespace MP3Player
 		/// <param name="e"></param>
 		private void miLibraryMetadata_Click(object sender, EventArgs e)
 		{
-			m_lvLibrary.ContextMenuStrip.Close();
 			ListViewItem item = m_lvLibrary.SelectedItems[0];
 
 			FrmMetadata frm = new FrmMetadata();
@@ -968,6 +970,7 @@ namespace MP3Player
 			}
 
 			// Perform the sort with these new sort options.
+			m_lvLibrary.SetSortIcon(m_lvwColumnSorter.SortColumn, m_lvwColumnSorter.Order);
 			m_lvLibrary.Sort();
 		}
 
@@ -981,36 +984,164 @@ namespace MP3Player
 
 		private void miLibraryDelete_Click(object sender, EventArgs e)
 		{
-			m_lvLibrary.ContextMenuStrip.Close();
+			string sMessage;
+			if (m_lvLibrary.SelectedItems.Count > 1)
+			{
+				sMessage = "Are you sure you want to delete these " + m_lvLibrary.SelectedItems.Count + " files, and remove them from the library if they are in one?";
+			}
+			else
+			{
+				sMessage = "Are you sure you want to delete this file, and remove it from the library if it is in one?";
+			}
 
-			DialogResult dr = MessageBox.Show("Are you sure you want to delete this file, and remove it from the library if it is in one?", "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+			DialogResult dr = MessageBox.Show(sMessage, "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 			if (dr == DialogResult.Yes)
 			{
-				try
+				foreach (ListViewItem lvi in m_lvLibrary.SelectedItems)
 				{
-					TrackInfo t = (TrackInfo)m_lvLibrary.SelectedItems[0].Tag;
-					FileSystem.RecycleFile(t.File);
-					MediaLibrary.DeleteFile(t.File);
-					m_lvLibrary.Items.Remove(m_lvLibrary.SelectedItems[0]);
-				}
-				catch (Exception ex)
-				{
-					MessageBox.Show(ex.Message);
+					try
+					{
+						TrackInfo t = (TrackInfo)lvi.Tag;
+						FileSystem.RecycleFile(t.File);
+						MediaLibrary.DeleteFile(t.File);
+						m_lvLibrary.Items.Remove(lvi);
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show(ex.Message);
+					}
 				}
 			}
 		}
 
-		private void m_lvLibrary_MouseClick(object sender, MouseEventArgs e)
+		private void m_lvLibrary_ContextMenuShowing(object sender, EventArgs e)
 		{
-			if (e.Button == MouseButtons.Right && m_lvLibrary.SelectedItems.Count > 0)
+			if (m_lvLibrary.SelectedItems.Count > 0)
 			{
-				m_lvLibrary.ContextMenuStrip.Show(m_lvLibrary, new Point(e.X, e.Y));
+				// Results context menu
+				ContextMenuStrip mnuLibraryBody = new ContextMenuStrip();
+				ToolStripMenuItem mi = new ToolStripMenuItem("Show Containing Folder");
+				mi.Click += new EventHandler(miShowFolder_Click);
+				mnuLibraryBody.Items.Add(mi);
+
+				mi = new ToolStripMenuItem("Enqueue in Playlist");
+				mi.Click += new EventHandler(miEnqueue_Click);
+				mnuLibraryBody.Items.Add(mi);
+
+				mi = new ToolStripMenuItem("View/Edit Metadata");
+				mi.Click += new EventHandler(miLibraryMetadata_Click);
+				mnuLibraryBody.Items.Add(mi);
+
+				mi = new ToolStripMenuItem("Remove From Library and Delete File");
+				mi.Click += new EventHandler(miLibraryDelete_Click);
+				mnuLibraryBody.Items.Add(mi);
+
+				mnuLibraryBody.Show(Control.MousePosition);
+			}
+		}
+
+		private void m_lvLibrary_ColumnHeaderContextMenuShowing(object sender, EventArgs e)
+		{
+			// Column show/hide menu
+			ContextMenuStrip mnuHeader = new ContextMenuStrip();
+			
+			ToolStripMenuItem mi;
+			foreach (ColumnHeader header in m_lvLibrary.Columns)
+			{
+				mi = new ToolStripMenuItem(header.Text);
+				mi.Click += new EventHandler(miLibraryColumnHeader_Click);
+				if (header.Width > 0)
+				{
+					mi.Checked = true;
+				}
+				mnuHeader.Items.Add(mi);
+			}
+
+			mnuHeader.Show(Control.MousePosition);
+		}
+
+		private void m_lvPlaylist_ColumnHeaderContextMenuShowing(object sender, EventArgs e)
+		{
+			// Column show/hide menu
+			ContextMenuStrip mnuHeader = new ContextMenuStrip();
+			
+			ToolStripMenuItem mi;
+			foreach (ColumnHeader header in m_lvPlaylist.Columns)
+			{
+				mi = new ToolStripMenuItem(header.Text);
+				mi.Click += new EventHandler(miPlaylistColumnHeader_Click);
+				if (header.Width > 0)
+				{
+					mi.Checked = true;
+				}
+				mnuHeader.Items.Add(mi);
+			}
+
+			mnuHeader.Show(Control.MousePosition);
+		}
+
+		/// <summary>
+		/// Handles items on the right-click menu for columns in the Library listview.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void miLibraryColumnHeader_Click(object sender, EventArgs e)
+		{
+			ToolStripMenuItem mi = (ToolStripMenuItem)sender;
+			foreach (ColumnHeader header in m_lvLibrary.Columns)
+			{
+				if (mi.Text == header.Text)
+				{
+					if (header.Width > 0)
+					{
+						// Hide the column after saving its width
+						MediaUtil.Settings.SetSavedColumn(MediaUtil.Settings.LibraryColumns, header);
+						header.Width = 0;
+					}
+					else
+					{
+						// Restore to last known width
+						PlayerSettings.Column col = MediaUtil.Settings.GetSavedColumn(MediaUtil.Settings.LibraryColumns, PlayerSettings.DefaultLibraryColumns, header.Text, true);
+						header.Width = col.Width;
+					}
+
+					break;
+				}
+			}
+		}
+
+		/// <summary>
+		/// Handles items on the right-click menu for columns in the Playlist listview.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void miPlaylistColumnHeader_Click(object sender, EventArgs e)
+		{
+			ToolStripMenuItem mi = (ToolStripMenuItem)sender;
+			foreach (ColumnHeader header in m_lvPlaylist.Columns)
+			{
+				if (mi.Text == header.Text)
+				{
+					if (header.Width > 0)
+					{
+						// Hide the column after saving its width
+						MediaUtil.Settings.SetSavedColumn(MediaUtil.Settings.PlaylistColumns, header);
+						header.Width = 0;
+					}
+					else
+					{
+						// Restore to last known width
+						PlayerSettings.Column col = MediaUtil.Settings.GetSavedColumn(MediaUtil.Settings.PlaylistColumns, PlayerSettings.DefaultPlaylistColumns, header.Text, true);
+						header.Width = col.Width;
+					}
+
+					break;
+				}
 			}
 		}
 
 		private void miShowFolder_Click(object sender, EventArgs e)
 		{
-			m_lvLibrary.ContextMenuStrip.Close();
 			ListViewItem item = m_lvLibrary.SelectedItems[0];
 			TrackInfo t = item.Tag as TrackInfo;
 			string sPath = t.File;
@@ -1047,7 +1178,47 @@ namespace MP3Player
 			else if (e.KeyChar == Convert.ToChar(Keys.Return))
 			{
 				PerformDefaultLibraryAction();
+				e.Handled = true;
 			}
+			else if (e.KeyChar.ToString().Length > 0)
+			{
+				string sKey = e.KeyChar.ToString().ToUpper();
+
+				if (m_tmrTyping.Enabled)
+				{
+					m_tmrTyping.Stop();
+					m_sTypedChars += sKey;
+				}
+				else
+				{
+					m_sTypedChars = sKey;
+				}
+				m_tmrTyping.Start();
+
+				for (int i = 0; i < m_lvLibrary.Items.Count; i++)
+				{
+					ListViewItem item = m_lvLibrary.Items[i];
+					string sTitle = item.SubItems[m_lvwColumnSorter.SortColumn].Text.ToUpper();
+					if (sTitle.StartsWith(m_sTypedChars))
+					{
+						m_lvLibrary.SelectedItems.Clear();
+						item.Selected = true;
+						m_lvLibrary.EnsureVisible(i);
+						e.Handled = true;
+						return;
+					}
+				}
+			}
+		}
+
+		/// <summary>
+		/// Timeout has occurred for typing text to jump to a file so stop counting.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_tmrTyping_Tick(object sender, EventArgs e)
+		{
+			m_tmrTyping.Stop();
 		}
 
 		#endregion Library Event Handlers
@@ -1259,6 +1430,7 @@ namespace MP3Player
 		private void m_miSettings_Click(object sender, EventArgs e)
 		{
 			FrmSettings frm = new FrmSettings();
+			frm.MainForm = this;
 			frm.ShowDialog();
 		}
 
@@ -1627,9 +1799,11 @@ namespace MP3Player
 			this.CurrentPlayer.Paused += new EventHandler(CurrentPlayer_Paused);
 			this.CurrentPlayer.Stopped += new EventHandler(CurrentPlayer_Stopped);
 
-			// Handle Ctrl-Alt-Shift-F8 as the play/pause hotkey
-			Keys k = Keys.F8 | Keys.Control | Keys.Alt | Keys.Shift;
-			WindowsShell.RegisterHotKey(this, k);
+			// Register the play/pause hotkey (default is Ctrl-Alt-Shift-F8)
+			if (MediaUtil.Settings.PlayPauseKey != Keys.None)
+			{
+				WindowsShell.RegisterHotKey(this, MediaUtil.Settings.PlayPauseKey);
+			}
 
 			m_pnlWindowShade = new PnlWindowShade(this);
 			m_pnlWindowShade.Visible = false;
@@ -1677,6 +1851,22 @@ namespace MP3Player
 						this.CurrentPlayer.DisplayTrackTime(MediaUtil.Settings.LastPlayingTime);
 					}
 				}
+			}
+
+			// Set default column widths and visibilities
+			foreach (ColumnHeader header in m_lvLibrary.Columns)
+			{
+				// Restore to last known width
+				PlayerSettings.Column col = MediaUtil.Settings.GetSavedColumn(MediaUtil.Settings.LibraryColumns, PlayerSettings.DefaultLibraryColumns, header.Text, false);
+				header.Width = col.Width;
+				header.DisplayIndex = col.DisplayIndex;
+			}
+			foreach (ColumnHeader header in m_lvPlaylist.Columns)
+			{
+				// Restore to last known width
+				PlayerSettings.Column col = MediaUtil.Settings.GetSavedColumn(MediaUtil.Settings.PlaylistColumns, PlayerSettings.DefaultPlaylistColumns, header.Text, false);
+				header.Width = col.Width;
+				header.DisplayIndex = col.DisplayIndex;
 			}
 
 			if (MediaUtil.Settings.CompactMode)
@@ -1797,10 +1987,27 @@ namespace MP3Player
 			MediaUtil.Settings.LastBalance = this.CurrentPlayer.Balance;
 			MediaUtil.Settings.LastMuted = this.CurrentPlayer.Muted;
 
+			// Save last column widths
+			foreach (ColumnHeader header in m_lvLibrary.Columns)
+			{
+				MediaUtil.Settings.SetSavedColumn(MediaUtil.Settings.LibraryColumns, header);
+			}
+			foreach (ColumnHeader header in m_lvPlaylist.Columns)
+			{
+				MediaUtil.Settings.SetSavedColumn(MediaUtil.Settings.PlaylistColumns, header);
+			}
+
 			// If the window has been shrunken to the compact size, we are in compact mode
 			MediaUtil.Settings.CompactMode = this.Size == MediaUtil.Settings.DefaultCompactSize;
 
-			MediaUtil.Settings.SaveSettings();
+			try
+			{
+				MediaUtil.Settings.SaveSettings();
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show("Error saving settings:\r\n" + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+			}
 
 			if (MediaUtil.Settings.RememberPlaylist)
 			{
@@ -1811,7 +2018,14 @@ namespace MP3Player
 					playList.Add(t);
 				}
 
-				PlaylistUtil.SavePlaylist(playList, MediaUtil.Settings.DefaultPlaylistFile);
+				try
+				{
+					PlaylistUtil.SavePlaylist(playList, MediaUtil.Settings.DefaultPlaylistFile);
+				}
+				catch (Exception ex)
+				{
+					MessageBox.Show("Error saving playlist:\r\n" + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+				}
 			}
 		}
 

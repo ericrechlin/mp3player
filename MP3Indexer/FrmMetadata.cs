@@ -1,11 +1,12 @@
+// Copyright 2013-2016 Eric Rechlin
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Text;
 using System.Windows.Forms;
-using System.IO;
 
 namespace MP3Player
 {
@@ -39,13 +40,20 @@ namespace MP3Player
 			m_trackInfo = item.Tag as TrackInfo;
 
 			// Refresh the track info with the latest contents from the file
+			m_txtFileName.Text = m_trackInfo.File;
 			m_trackInfo = MediaUtil.GetTrackInfoForFile(m_trackInfo.File, true, true);
 			if (m_trackInfo.Error.Length > 0)
 			{
 				FrmLibraryMaint.PublishErrors();
 				return;
 			}
-			m_txtFileName.Text = m_trackInfo.File;
+
+			if (!m_bIsLibraryItem)
+			{
+				// Refresh the item in the playlist with the current info, as it may not have been loaded before.
+				MediaUtil.RefreshPlaylistListViewItem(m_trackInfo, item);
+			}
+
 			m_txtTitle.Text = m_trackInfo.Title;
 			m_txtArtist.Text = m_trackInfo.Artist;
 			m_txtAlbum.Text = m_trackInfo.Album;
@@ -499,6 +507,11 @@ namespace MP3Player
 
 		private void m_btnDelete_Click(object sender, EventArgs e)
 		{
+			if (m_txtFileName.Text.Length == 0)
+			{
+				return;
+			}
+
 			DialogResult dr = MessageBox.Show("Are you sure you want to delete this file, and remove it from the library if it is in one?", "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 			if (dr == DialogResult.Yes)
 			{
@@ -530,6 +543,11 @@ namespace MP3Player
 
 		private void m_btnRename_Click(object sender, EventArgs e)
 		{
+			if (m_txtFileName.Text.Length == 0)
+			{
+				return;
+			}
+
 			try
 			{
 				string sSourceFile = m_trackInfo.File;

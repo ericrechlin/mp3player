@@ -1,3 +1,4 @@
+// Copyright 2013-2016 Eric Rechlin
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -10,6 +11,9 @@ namespace MP3Player
 {
 	public partial class FrmSettings : Form
 	{
+		private KeysConverter m_cvt = new KeysConverter();
+		private Form m_frmMain;
+
 		public FrmSettings()
 		{
 			InitializeComponent();
@@ -17,6 +21,7 @@ namespace MP3Player
 			this.Icon = FrmMain.ApplicationIcon;
 
 			m_chkAlwaysOnTopCompact.Checked = MediaUtil.Settings.AlwaysOnTopCompact;
+			m_chkSeekBarInCompact.Checked = MediaUtil.Settings.SeekBarInCompactMode;
 			m_chkSingleInstance.Checked = MediaUtil.Settings.SingleInstance;
 			m_chkRefreshLoadingPlaylist.Checked = MediaUtil.Settings.RefreshLoadingPlaylist;
 			m_chkRefreshPlaylistAdd.Checked = MediaUtil.Settings.RefreshPlaylistAdd;
@@ -33,6 +38,7 @@ namespace MP3Player
 			m_chkShowToastNotifications.Checked = MediaUtil.Settings.ShowToastNotifications;
 			m_txtToastDuration.Text = MediaUtil.Settings.ToastDuration.ToString();
 			m_txtToastSize.Text = MediaUtil.Settings.ToastSize.ToString();
+			m_txtPlayPauseKey.Text = m_cvt.ConvertTo(MediaUtil.Settings.PlayPauseKey, typeof(string)).ToString();
 
 			if (MediaUtil.Settings.DefaultLibraryAction == PlayerSettings.Actions.Replace)
 			{
@@ -93,12 +99,22 @@ namespace MP3Player
 
 		private void m_btnCancel_Click(object sender, EventArgs e)
 		{
+			// Re-register the play/pause key that we unregistered upon opening
+			if (m_frmMain != null)
+			{
+				if (MediaUtil.Settings.PlayPauseKey != Keys.None)
+				{
+					WindowsShell.RegisterHotKey(m_frmMain, MediaUtil.Settings.PlayPauseKey);
+				}
+			}
+
 			Close();
 		}
 
 		private void m_btnSave_Click(object sender, EventArgs e)
 		{
 			MediaUtil.Settings.AlwaysOnTopCompact = m_chkAlwaysOnTopCompact.Checked;
+			MediaUtil.Settings.SeekBarInCompactMode = m_chkSeekBarInCompact.Checked;
 			MediaUtil.Settings.SingleInstance = m_chkSingleInstance.Checked;
 			MediaUtil.Settings.RefreshLoadingPlaylist = m_chkRefreshLoadingPlaylist.Checked;
 			MediaUtil.Settings.RefreshPlaylistAdd = m_chkRefreshPlaylistAdd.Checked;
@@ -183,9 +199,71 @@ namespace MP3Player
 				MediaUtil.Settings.ToastLocation = PlayerSettings.Corners.LowerRight;
 			}
 
+			// Figure out the entered key combination, and handle when it's empty
+			object o = m_cvt.ConvertFrom(m_txtPlayPauseKey.Text);
+			if (o == null)
+			{
+				MediaUtil.Settings.PlayPauseKey = Keys.None;
+			}
+			else
+			{
+				MediaUtil.Settings.PlayPauseKey = (Keys)o;
+			}
+
+			// Register the new play/pause key immediately
+			if (m_frmMain != null)
+			{
+				WindowsShell.UnregisterHotKey(m_frmMain);
+
+				if (MediaUtil.Settings.PlayPauseKey != Keys.None)
+				{
+					WindowsShell.RegisterHotKey(m_frmMain, MediaUtil.Settings.PlayPauseKey);
+				}
+			}
+
 			MediaUtil.Settings.SaveSettings();
 			Close();
 		}
 
+
+		private void FrmSettings_Load(object sender, EventArgs e)
+		{
+			// Unregister any hotkeys so there are no conflicts if the user tries to set the same one again.
+			if (m_frmMain != null)
+			{
+				WindowsShell.UnregisterHotKey(m_frmMain);
+			}
+		}
+		/// <summary>
+		/// Handles reading the key shortcut for play/pause.
+		/// </summary>
+		/// <param name="msg"></param>
+		/// <param name="keyData"></param>
+		/// <returns></returns>
+		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+		{
+			if (m_txtPlayPauseKey.Focused)
+			{
+				// Let the user clear the setting with Delete or Backspace to disable it
+				if (keyData == Keys.Delete || keyData == Keys.Back)
+				{
+					m_txtPlayPauseKey.Text = string.Empty;
+					return true;
+				}
+
+				m_txtPlayPauseKey.Text = m_cvt.ConvertTo(keyData, typeof(string)).ToString();
+				return true;
+			}
+			else
+			{
+				return base.ProcessCmdKey(ref msg, keyData);
+			}
+		}
+		
+		public Form MainForm
+		{
+			get { return m_frmMain;}
+			set { m_frmMain = value;}
+		}
 	}
 }

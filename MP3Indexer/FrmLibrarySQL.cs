@@ -60,6 +60,7 @@ namespace MP3Player
 
 			try
 			{
+				DateTime dtStart = DateTime.Now;
 				if (m_txtSQL.Text.StartsWith("select", StringComparison.CurrentCultureIgnoreCase))
 				{
 					m_grdResults.DataSource = MediaLibrary.ExecuteDataTable(m_txtSQL.Text);
@@ -78,6 +79,8 @@ namespace MP3Player
 						m_lblResultsText.Text = "Ran SQL statement successfully.  " + n + " records affected.";
 					}
 				}
+				TimeSpan tsRuntime = DateTime.Now - dtStart;
+				m_lblTime.Text = tsRuntime.TotalSeconds.ToString("#.##0");
 			}
 			catch (Exception ex)
 			{

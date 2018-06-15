@@ -1,3 +1,4 @@
+// Copyright 2013-2016 Eric Rechlin
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -16,6 +17,8 @@ namespace MP3Player
 		private int m_nGroups = 1;
 		private Timer m_timer = new Timer();
 		private string[] m_asFilesToLoad;
+		private bool m_bDoingWork = false;
+		private DateTime m_dtStartTime;
 
 		private const string DefaultStatus = "Drag and drop files here to add them to the library";
 		public static string ProgressStatus = FrmLibraryMaint.DefaultStatus;
@@ -64,17 +67,17 @@ namespace MP3Player
 				m_lblDragAndDrop.Text = FrmLibraryMaint.ProgressStatus;
 				if (FrmLibraryMaint.ProgressStatus == FrmLibraryMaint.DefaultStatus)
 				{
-					m_lblDragAndDrop.TextAlign = ContentAlignment.MiddleCenter;
+					m_lblDragAndDrop.TextAlign = ContentAlignment.TopCenter;
 				}
 				else
 				{
-					m_lblDragAndDrop.TextAlign = ContentAlignment.MiddleLeft;
+					m_lblDragAndDrop.TextAlign = ContentAlignment.TopLeft;
 				}
 
 				// Enables or disables all the buttons that affect the library.
-				bool bEnable = FrmLibraryMaint.ProgressMaximum == FrmLibraryMaint.ProgressCurrent;
+				bool bEnable = FrmLibraryMaint.ProgressMaximum == FrmLibraryMaint.ProgressCurrent && !m_bDoingWork;
 				Control[] ctrls = new Control[] { m_btnAddToLibrary, m_btnDeleteAll, m_btnDeleteResults, m_btnRemovePaths, m_btnRefreshPaths, m_btnRefreshPaths,
-					m_btnRefresh, m_rbnRefreshAudio, m_rbnRefreshTags };
+					m_btnRefresh, m_rbnRefreshAudio, m_rbnRefreshTags, m_rbnRefreshTags, m_rbnRefreshPathAudio, m_rbnRefreshPathFiles, m_rbnRefreshPathTags, m_btnOptimize };
 				foreach (Control ctrl in ctrls)
 				{
 					if (!ctrl.IsDisposed)
@@ -170,6 +173,8 @@ namespace MP3Player
 			}
 
 			this.UseWaitCursor = true;
+			m_dtStartTime = DateTime.Now;
+			m_bDoingWork = true;
 			m_lbxPaths.Items.Add(m_txtPath.Text);
 
 			MediaLibrary.AddPath(m_txtPath.Text);
@@ -225,10 +230,8 @@ namespace MP3Player
 				}
 
 				this.UseWaitCursor = true;
-				m_lbxPaths.Items.Add(m_txtPath.Text);
-
-				MediaLibrary.AddPath(m_txtPath.Text);
-
+				m_bDoingWork = false;
+				m_dtStartTime = DateTime.Now;
 				FrmMain.Worker.DoWork += new DoWorkEventHandler(RefreshAudio_DoWork);
 				FrmMain.Worker.RunWorkerCompleted += new RunWorkerCompletedEventHandler(Worker_RunWorkerCompleted);
 				FrmMain.Worker.RunWorkerAsync();
@@ -244,6 +247,8 @@ namespace MP3Player
 				}
 
 				this.UseWaitCursor = true;
+				m_bDoingWork = false;
+				m_dtStartTime = DateTime.Now;
 				FrmMain.Worker.DoWork += new DoWorkEventHandler(RefreshTags_DoWork);
 				FrmMain.Worker.RunWorkerCompleted += new RunWorkerCompletedEventHandler(Worker_RunWorkerCompleted);
 				FrmMain.Worker.RunWorkerAsync();
@@ -259,6 +264,8 @@ namespace MP3Player
 				}
 
 				this.UseWaitCursor = true;
+				m_bDoingWork = false;
+				m_dtStartTime = DateTime.Now;
 				FrmMain.Worker.DoWork += new DoWorkEventHandler(RefreshFiles_DoWork);
 				FrmMain.Worker.RunWorkerCompleted += new RunWorkerCompletedEventHandler(Worker_RunWorkerCompleted);
 				FrmMain.Worker.RunWorkerAsync();
@@ -361,6 +368,8 @@ namespace MP3Player
 				}
 
 				this.UseWaitCursor = true;
+				m_dtStartTime = DateTime.Now;
+				m_bDoingWork = false;
 				m_lbxPaths.Items.Add(m_txtPath.Text);
 
 				MediaLibrary.AddPath(m_txtPath.Text);
@@ -380,6 +389,8 @@ namespace MP3Player
 				}
 
 				this.UseWaitCursor = true;
+				m_dtStartTime = DateTime.Now;
+				m_bDoingWork = false;
 				FrmMain.Worker.DoWork += new DoWorkEventHandler(RefreshPathTags_DoWork);
 				FrmMain.Worker.RunWorkerCompleted += new RunWorkerCompletedEventHandler(Worker_RunWorkerCompleted);
 				FrmMain.Worker.RunWorkerAsync();
@@ -395,6 +406,8 @@ namespace MP3Player
 				}
 
 				this.UseWaitCursor = true;
+				m_dtStartTime = DateTime.Now;
+				m_bDoingWork = false;
 				FrmMain.Worker.DoWork += new DoWorkEventHandler(RefreshPathFiles_DoWork);
 				FrmMain.Worker.RunWorkerCompleted += new RunWorkerCompletedEventHandler(Worker_RunWorkerCompleted);
 				FrmMain.Worker.RunWorkerAsync();
@@ -470,7 +483,7 @@ namespace MP3Player
 		/// <param name="e"></param>
 		private void m_btnDeleteAll_Click(object sender, EventArgs e)
 		{
-			DialogResult result = MessageBox.Show("Are you sure you want to delete everything from the library?  This is irreversable.", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+			DialogResult result = MessageBox.Show("Are you sure you want to delete everything from the library?  This is irreversable.  (No files will be deleted.)", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 			if (result != DialogResult.Yes)
 			{
 				return;
@@ -486,7 +499,7 @@ namespace MP3Player
 		/// <param name="e"></param>
 		private void m_btnDeleteResults_Click(object sender, EventArgs e)
 		{
-			DialogResult result = MessageBox.Show("Are you sure you want to delete all queried results from the library?  This is irreversable.", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+			DialogResult result = MessageBox.Show("Are you sure you want to delete all queried results from the library?  This is irreversable.  (No files will be deleted.)", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 			if (result != DialogResult.Yes)
 			{
 				return;
@@ -509,7 +522,7 @@ namespace MP3Player
 		/// <param name="e"></param>
 		private void m_btnRemovePath_Click(object sender, EventArgs e)
 		{
-			DialogResult result = MessageBox.Show("Are you sure you want to delete everything from the library for the highlighted paths above?  This is irreversable.", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+			DialogResult result = MessageBox.Show("Are you sure you want to delete everything from the library for the highlighted paths above?  This is irreversable.  (No files will be deleted.)", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 			if (result != DialogResult.Yes)
 			{
 				return;
@@ -586,6 +599,7 @@ namespace MP3Player
 			if (e.Data.GetDataPresent(DataFormats.FileDrop))
 			{
 				this.UseWaitCursor = true;
+				m_dtStartTime = DateTime.Now;
 				m_asFilesToLoad = (string[])e.Data.GetData(DataFormats.FileDrop);
 				FrmMain.Worker.DoWork += new DoWorkEventHandler(DragDrop_DoWork);
 				FrmMain.Worker.RunWorkerCompleted += new RunWorkerCompletedEventHandler(Worker_RunWorkerCompleted);
@@ -660,7 +674,9 @@ namespace MP3Player
 		{
 			FrmLibraryMaint.ProgressCurrent = 1;
 			FrmLibraryMaint.ProgressMaximum = 1;
-			FrmLibraryMaint.ProgressStatus = FrmLibraryMaint.DefaultStatus;
+			TimeSpan ts = DateTime.Now - m_dtStartTime;
+			FrmLibraryMaint.ProgressStatus = "Finished in " + MediaUtil.MSToTime((int)ts.TotalMilliseconds);
+			m_bDoingWork = false;
 		}
 
 		/// <summary>
@@ -674,6 +690,8 @@ namespace MP3Player
 			{
 				FrmLibraryMaint.ProgressCurrent = 0;
 				FrmLibraryMaint.ProgressMaximum = 0;
+				FrmLibraryMaint.ProgressStatus = FrmLibraryMaint.DefaultStatus;
+				m_bDoingWork = false;
 			}
 		}
 

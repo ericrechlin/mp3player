@@ -794,13 +794,21 @@ namespace MP3Player
 				bHasChanges = true;
 			}
 
-			if (!(file.Tag.Track == 0 && t.TrackNo == null) && file.Tag.Track != (uint)t.TrackNo)
+			if (!t.TrackNo.HasValue && file.Tag.Track != 0)
+			{
+				file.Tag.Track = 0;
+			}
+			else if (!(file.Tag.Track == 0 && t.TrackNo == null) && t.TrackNo.HasValue && file.Tag.Track != (uint)t.TrackNo)
 			{
 				file.Tag.Track = (uint)t.TrackNo;
 				bHasChanges = true;
 			}
 
-			if (!(file.Tag.TrackCount == 0 && t.TrackCount == null) && file.Tag.TrackCount != (uint)t.TrackCount)
+			if (!t.TrackCount.HasValue && file.Tag.TrackCount != 0)
+			{
+				file.Tag.TrackCount = 0;
+			}
+			else if (!(file.Tag.TrackCount == 0 && t.TrackCount == null) && t.TrackCount.HasValue && file.Tag.TrackCount != (uint)t.TrackCount)
 			{
 				file.Tag.TrackCount = (uint)t.TrackCount;
 				bHasChanges = true;
@@ -822,7 +830,11 @@ namespace MP3Player
 				bHasChanges = true;
 			}
 
-			if (!(file.Tag.Year == 0 && t.Year == null) && file.Tag.Year != (uint)t.Year)
+			if (!t.Year.HasValue && file.Tag.Year != 0)
+			{
+				file.Tag.Year = 0;
+			}
+			else if (!(file.Tag.Year == 0 && t.Year == null) && t.Year.HasValue && file.Tag.Year != (uint)t.Year)
 			{
 				file.Tag.Year = (uint)t.Year;
 				bHasChanges = true;

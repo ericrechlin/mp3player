@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
 [assembly: AssemblyProduct("MP3 Player")]
-[assembly: AssemblyCopyright("Copyright © 2013-2015 Eric Rechlin")]
+[assembly: AssemblyCopyright("Copyright © 2013-2016 Eric Rechlin")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

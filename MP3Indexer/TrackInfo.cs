@@ -314,6 +314,20 @@ namespace MP3Player
 			set { m_bRefreshed = value; }
 		}
 
+		private int m_nPlayCount;
+		public int PlayCount
+		{
+			get { return m_nPlayCount; }
+			set { m_nPlayCount = value; }
+		}
+
+		private DateTime m_dtLastPlay;
+		public DateTime LastPlay
+		{
+			get { return m_dtLastPlay; }
+			set { m_dtLastPlay = value; }
+		}
+
 		public override string ToString()
 		{
 			return m_sArtist;

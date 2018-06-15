@@ -80,7 +80,10 @@ namespace MP3Player
 				Application.EnableVisualStyles();
 				Application.SetCompatibleTextRenderingDefault(false);
 				Application.Run(new FrmMain(asArgs));
-				mutex.ReleaseMutex();
+				if (MediaUtil.Settings.SingleInstance)
+				{
+					mutex.ReleaseMutex();
+				}
 			}
 			else
 			{

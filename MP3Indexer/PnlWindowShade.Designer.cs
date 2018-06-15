@@ -44,7 +44,17 @@ namespace MP3Player
 			this.m_pnlStop = new System.Windows.Forms.Panel();
 			this.m_pnlNext = new System.Windows.Forms.Panel();
 			this.m_pnlVol = new System.Windows.Forms.Panel();
+			this.m_pnlSeekBar = new System.Windows.Forms.Panel();
+			this.m_pnlSeekKnob = new System.Windows.Forms.Panel();
+			this.m_pnlSeekBarRight = new System.Windows.Forms.Panel();
+			this.m_pnlSeekBarLeft = new System.Windows.Forms.Panel();
+			this.m_pnlVariable = new System.Windows.Forms.Panel();
+			this.m_pnlTrackInfoHolder = new System.Windows.Forms.Panel();
+			this.m_splVariable = new System.Windows.Forms.Splitter();
 			this.m_pnlTrackInfo.SuspendLayout();
+			this.m_pnlSeekBar.SuspendLayout();
+			this.m_pnlVariable.SuspendLayout();
+			this.m_pnlTrackInfoHolder.SuspendLayout();
 			this.SuspendLayout();
 			// 
 			// m_pnlMenu
@@ -128,14 +138,15 @@ namespace MP3Player
 			// 
 			// m_pnlTrackInfo
 			// 
-			this.m_pnlTrackInfo.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+			this.m_pnlTrackInfo.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+						| System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.m_pnlTrackInfo.BackColor = System.Drawing.Color.Black;
 			this.m_pnlTrackInfo.Controls.Add(this.m_lblTrackTime);
 			this.m_pnlTrackInfo.Controls.Add(this.m_lblTrackInfo);
-			this.m_pnlTrackInfo.Location = new System.Drawing.Point(134, 2);
+			this.m_pnlTrackInfo.Location = new System.Drawing.Point(0, 2);
 			this.m_pnlTrackInfo.Name = "m_pnlTrackInfo";
-			this.m_pnlTrackInfo.Size = new System.Drawing.Size(220, 14);
+			this.m_pnlTrackInfo.Size = new System.Drawing.Size(191, 14);
 			this.m_pnlTrackInfo.TabIndex = 7;
 			this.m_pnlTrackInfo.MouseDown += new System.Windows.Forms.MouseEventHandler(this.PnlWindowShade_MouseDown);
 			// 
@@ -153,7 +164,7 @@ namespace MP3Player
 			// 
 			this.m_lblTrackInfo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.m_lblTrackInfo.AutoSize = true;
-			this.m_lblTrackInfo.Location = new System.Drawing.Point(214, 0);
+			this.m_lblTrackInfo.Location = new System.Drawing.Point(185, 0);
 			this.m_lblTrackInfo.Name = "m_lblTrackInfo";
 			this.m_lblTrackInfo.Size = new System.Drawing.Size(0, 13);
 			this.m_lblTrackInfo.TabIndex = 0;
@@ -232,6 +243,95 @@ namespace MP3Player
 			this.m_pnlVol.Click += new System.EventHandler(this.m_pnlVol_Click);
 			this.m_pnlVol.MouseEnter += new System.EventHandler(this.m_pnlVol_MouseEnter);
 			// 
+			// m_pnlSeekBar
+			// 
+			this.m_pnlSeekBar.BackgroundImage = global::MP3Player.Properties.Resources.seekbarback;
+			this.m_pnlSeekBar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+			this.m_pnlSeekBar.Controls.Add(this.m_pnlSeekKnob);
+			this.m_pnlSeekBar.Controls.Add(this.m_pnlSeekBarRight);
+			this.m_pnlSeekBar.Controls.Add(this.m_pnlSeekBarLeft);
+			this.m_pnlSeekBar.Dock = System.Windows.Forms.DockStyle.Right;
+			this.m_pnlSeekBar.Location = new System.Drawing.Point(195, 0);
+			this.m_pnlSeekBar.Name = "m_pnlSeekBar";
+			this.m_pnlSeekBar.Size = new System.Drawing.Size(25, 18);
+			this.m_pnlSeekBar.TabIndex = 7;
+			this.m_pnlSeekBar.MouseClick += new System.Windows.Forms.MouseEventHandler(this.m_pnlSeekBar_MouseClick);
+			// 
+			// m_pnlSeekKnob
+			// 
+			this.m_pnlSeekKnob.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+						| System.Windows.Forms.AnchorStyles.Left)));
+			this.m_pnlSeekKnob.BackgroundImage = global::MP3Player.Properties.Resources.seekknob;
+			this.m_pnlSeekKnob.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+			this.m_pnlSeekKnob.Location = new System.Drawing.Point(0, 0);
+			this.m_pnlSeekKnob.Name = "m_pnlSeekKnob";
+			this.m_pnlSeekKnob.Size = new System.Drawing.Size(8, 18);
+			this.m_pnlSeekKnob.TabIndex = 10;
+			this.m_pnlSeekKnob.MouseMove += new System.Windows.Forms.MouseEventHandler(this.m_pnlSeekKnob_MouseMove);
+			this.m_pnlSeekKnob.MouseDown += new System.Windows.Forms.MouseEventHandler(this.m_pnlSeekKnob_MouseDown);
+			// 
+			// m_pnlSeekBarRight
+			// 
+			this.m_pnlSeekBarRight.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_pnlSeekBarRight.BackgroundImage = global::MP3Player.Properties.Resources.seekbarright;
+			this.m_pnlSeekBarRight.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+			this.m_pnlSeekBarRight.Location = new System.Drawing.Point(22, 0);
+			this.m_pnlSeekBarRight.Name = "m_pnlSeekBarRight";
+			this.m_pnlSeekBarRight.Size = new System.Drawing.Size(4, 18);
+			this.m_pnlSeekBarRight.TabIndex = 9;
+			this.m_pnlSeekBarRight.MouseClick += new System.Windows.Forms.MouseEventHandler(this.m_pnlSeekBar_MouseClick);
+			// 
+			// m_pnlSeekBarLeft
+			// 
+			this.m_pnlSeekBarLeft.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+						| System.Windows.Forms.AnchorStyles.Left)));
+			this.m_pnlSeekBarLeft.BackgroundImage = global::MP3Player.Properties.Resources.seekbarleft;
+			this.m_pnlSeekBarLeft.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+			this.m_pnlSeekBarLeft.Location = new System.Drawing.Point(0, 0);
+			this.m_pnlSeekBarLeft.Name = "m_pnlSeekBarLeft";
+			this.m_pnlSeekBarLeft.Size = new System.Drawing.Size(4, 18);
+			this.m_pnlSeekBarLeft.TabIndex = 8;
+			this.m_pnlSeekBarLeft.MouseClick += new System.Windows.Forms.MouseEventHandler(this.m_pnlSeekBar_MouseClick);
+			// 
+			// m_pnlVariable
+			// 
+			this.m_pnlVariable.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+						| System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_pnlVariable.BackgroundImage = global::MP3Player.Properties.Resources.background;
+			this.m_pnlVariable.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+			this.m_pnlVariable.Controls.Add(this.m_pnlTrackInfoHolder);
+			this.m_pnlVariable.Controls.Add(this.m_splVariable);
+			this.m_pnlVariable.Controls.Add(this.m_pnlSeekBar);
+			this.m_pnlVariable.Location = new System.Drawing.Point(133, 0);
+			this.m_pnlVariable.Name = "m_pnlVariable";
+			this.m_pnlVariable.Size = new System.Drawing.Size(220, 18);
+			this.m_pnlVariable.TabIndex = 11;
+			// 
+			// m_pnlTrackInfoHolder
+			// 
+			this.m_pnlTrackInfoHolder.BackgroundImage = global::MP3Player.Properties.Resources.background;
+			this.m_pnlTrackInfoHolder.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+			this.m_pnlTrackInfoHolder.Controls.Add(this.m_pnlTrackInfo);
+			this.m_pnlTrackInfoHolder.Dock = System.Windows.Forms.DockStyle.Fill;
+			this.m_pnlTrackInfoHolder.Location = new System.Drawing.Point(0, 0);
+			this.m_pnlTrackInfoHolder.Name = "m_pnlTrackInfoHolder";
+			this.m_pnlTrackInfoHolder.Size = new System.Drawing.Size(191, 18);
+			this.m_pnlTrackInfoHolder.TabIndex = 8;
+			this.m_pnlTrackInfoHolder.MouseDown += new System.Windows.Forms.MouseEventHandler(this.PnlWindowShade_MouseDown);
+			// 
+			// m_splVariable
+			// 
+			this.m_splVariable.Dock = System.Windows.Forms.DockStyle.Right;
+			this.m_splVariable.Location = new System.Drawing.Point(191, 0);
+			this.m_splVariable.Name = "m_splVariable";
+			this.m_splVariable.Size = new System.Drawing.Size(4, 18);
+			this.m_splVariable.TabIndex = 2;
+			this.m_splVariable.TabStop = false;
+			this.m_splVariable.SplitterMoved += new System.Windows.Forms.SplitterEventHandler(this.m_splVariable_SplitterMoved);
+			this.m_splVariable.Paint += new System.Windows.Forms.PaintEventHandler(this.m_splVariable_Paint);
+			// 
 			// PnlWindowShade
 			// 
 			this.AllowDrop = true;
@@ -239,13 +339,13 @@ namespace MP3Player
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.BackgroundImage = global::MP3Player.Properties.Resources.background;
 			this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+			this.Controls.Add(this.m_pnlVariable);
 			this.Controls.Add(this.m_pnlVol);
 			this.Controls.Add(this.m_pnlNext);
 			this.Controls.Add(this.m_pnlStop);
 			this.Controls.Add(this.m_pnlPause);
 			this.Controls.Add(this.m_pnlPlay);
 			this.Controls.Add(this.m_pnlPrevious);
-			this.Controls.Add(this.m_pnlTrackInfo);
 			this.Controls.Add(this.m_pnlMinimize);
 			this.Controls.Add(this.m_pnlMaximize);
 			this.Controls.Add(this.m_pnlRestore);
@@ -261,6 +361,9 @@ namespace MP3Player
 			this.DragEnter += new System.Windows.Forms.DragEventHandler(this.PnlWindowShade_DragEnter);
 			this.m_pnlTrackInfo.ResumeLayout(false);
 			this.m_pnlTrackInfo.PerformLayout();
+			this.m_pnlSeekBar.ResumeLayout(false);
+			this.m_pnlVariable.ResumeLayout(false);
+			this.m_pnlTrackInfoHolder.ResumeLayout(false);
 			this.ResumeLayout(false);
 
 		}
@@ -282,5 +385,12 @@ namespace MP3Player
 		private System.Windows.Forms.Panel m_pnlNext;
 		private System.Windows.Forms.Label m_lblTrackTime;
 		private System.Windows.Forms.Panel m_pnlVol;
+		private System.Windows.Forms.Panel m_pnlSeekBar;
+		private System.Windows.Forms.Panel m_pnlSeekBarRight;
+		private System.Windows.Forms.Panel m_pnlSeekBarLeft;
+		private System.Windows.Forms.Panel m_pnlSeekKnob;
+		private System.Windows.Forms.Panel m_pnlVariable;
+		private System.Windows.Forms.Panel m_pnlTrackInfoHolder;
+		private System.Windows.Forms.Splitter m_splVariable;
 	}
 }

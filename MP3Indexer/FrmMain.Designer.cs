@@ -30,7 +30,7 @@ namespace MP3Player
 		{
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmMain));
 			this.m_btnMenu = new System.Windows.Forms.Button();
-			this.m_lvLibrary = new System.Windows.Forms.ListView();
+			this.m_lvLibrary = new MP3Player.ListViewBetter();
 			this.m_chArtist = new System.Windows.Forms.ColumnHeader();
 			this.m_chAlbum = new System.Windows.Forms.ColumnHeader();
 			this.m_chTitle = new System.Windows.Forms.ColumnHeader();
@@ -47,7 +47,7 @@ namespace MP3Player
 			this.m_pnlTracks = new System.Windows.Forms.Panel();
 			this.m_splTracks = new System.Windows.Forms.Splitter();
 			this.m_pnlPlaylist = new System.Windows.Forms.Panel();
-			this.m_lvPlaylist = new System.Windows.Forms.ListView();
+			this.m_lvPlaylist = new MP3Player.ListViewBetter();
 			this.m_chNumber = new System.Windows.Forms.ColumnHeader();
 			this.m_chArtistPlaylist = new System.Windows.Forms.ColumnHeader();
 			this.m_chAlbumPlaylist = new System.Windows.Forms.ColumnHeader();
@@ -91,6 +91,7 @@ namespace MP3Player
 			// 
 			// m_lvLibrary
 			// 
+			this.m_lvLibrary.AllowColumnReorder = true;
 			this.m_lvLibrary.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.m_chArtist,
             this.m_chAlbum,
@@ -109,7 +110,6 @@ namespace MP3Player
 			this.m_lvLibrary.TabIndex = 0;
 			this.m_lvLibrary.UseCompatibleStateImageBehavior = false;
 			this.m_lvLibrary.View = System.Windows.Forms.View.Details;
-			this.m_lvLibrary.MouseClick += new System.Windows.Forms.MouseEventHandler(this.m_lvLibrary_MouseClick);
 			this.m_lvLibrary.DoubleClick += new System.EventHandler(this.m_lvLibrary_DoubleClick);
 			this.m_lvLibrary.ColumnClick += new System.Windows.Forms.ColumnClickEventHandler(this.m_lvLibrary_ColumnClick);
 			this.m_lvLibrary.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.m_lvLibrary_KeyPress);
@@ -244,6 +244,7 @@ namespace MP3Player
 			// 
 			// m_lvPlaylist
 			// 
+			this.m_lvPlaylist.AllowColumnReorder = true;
 			this.m_lvPlaylist.AllowDrop = true;
 			this.m_lvPlaylist.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.m_chNumber,
@@ -264,7 +265,6 @@ namespace MP3Player
 			this.m_lvPlaylist.TabIndex = 0;
 			this.m_lvPlaylist.UseCompatibleStateImageBehavior = false;
 			this.m_lvPlaylist.View = System.Windows.Forms.View.Details;
-			this.m_lvPlaylist.MouseClick += new System.Windows.Forms.MouseEventHandler(this.m_lvPlaylist_MouseClick);
 			this.m_lvPlaylist.DoubleClick += new System.EventHandler(this.m_lvPlaylist_DoubleClick);
 			this.m_lvPlaylist.DragDrop += new System.Windows.Forms.DragEventHandler(this.m_lvPlaylist_DragDrop);
 			this.m_lvPlaylist.DragEnter += new System.Windows.Forms.DragEventHandler(this.m_lvPlaylist_DragEnter);
@@ -406,6 +406,7 @@ namespace MP3Player
 			this.m_pnlPlayer1.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
 			this.m_pnlPlayer1.Balance = 500;
 			this.m_pnlPlayer1.Current = null;
+			this.m_pnlPlayer1.CurrentPosition = 0;
 			this.m_pnlPlayer1.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.m_pnlPlayer1.Location = new System.Drawing.Point(0, 0);
 			this.m_pnlPlayer1.MainForm = null;
@@ -492,7 +493,7 @@ namespace MP3Player
 		#endregion
 
 		private System.Windows.Forms.Button m_btnMenu;
-		private System.Windows.Forms.ListView m_lvLibrary;
+		private MP3Player.ListViewBetter m_lvLibrary;
 		private System.Windows.Forms.Button m_btnSearch;
 		private System.Windows.Forms.TextBox m_txtSearch;
 		private System.Windows.Forms.CheckBox m_chkArtist;
@@ -508,7 +509,7 @@ namespace MP3Player
 		private System.Windows.Forms.ColumnHeader m_chDuration;
 		private System.Windows.Forms.Panel m_pnlTracks;
 		private System.Windows.Forms.Splitter m_splTracks;
-		private System.Windows.Forms.ListView m_lvPlaylist;
+		private MP3Player.ListViewBetter m_lvPlaylist;
 		private System.Windows.Forms.ColumnHeader m_chArtistPlaylist;
 		private System.Windows.Forms.ColumnHeader m_chAlbumPlaylist;
 		private System.Windows.Forms.ColumnHeader m_chTitlePlaylist;

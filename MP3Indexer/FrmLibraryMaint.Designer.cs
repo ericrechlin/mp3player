@@ -33,8 +33,8 @@ namespace MP3Player
 			this.m_lblDragAndDrop = new System.Windows.Forms.Label();
 			this.m_btnDeleteAll = new System.Windows.Forms.Button();
 			this.m_grpAdd = new System.Windows.Forms.GroupBox();
-			this.m_lbxPaths = new System.Windows.Forms.ListBox();
 			this.m_btnPathPick = new System.Windows.Forms.Button();
+			this.m_lbxPaths = new System.Windows.Forms.ListBox();
 			this.m_rbnRefreshPathFiles = new System.Windows.Forms.RadioButton();
 			this.m_rbnRefreshPathTags = new System.Windows.Forms.RadioButton();
 			this.m_btnRefreshPaths = new System.Windows.Forms.Button();
@@ -92,7 +92,7 @@ namespace MP3Player
 			this.m_lblDragAndDrop.Size = new System.Drawing.Size(393, 19);
 			this.m_lblDragAndDrop.TabIndex = 5;
 			this.m_lblDragAndDrop.Text = "Drag and drop files here to add them to the library";
-			this.m_lblDragAndDrop.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+			this.m_lblDragAndDrop.TextAlign = System.Drawing.ContentAlignment.TopCenter;
 			this.m_lblDragAndDrop.Click += new System.EventHandler(this.m_lblDragAndDrop_Click);
 			// 
 			// m_btnDeleteAll
@@ -119,16 +119,6 @@ namespace MP3Player
 			this.m_grpAdd.TabStop = false;
 			this.m_grpAdd.Text = "Add To Library";
 			// 
-			// m_lbxPaths
-			// 
-			this.m_lbxPaths.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.m_lbxPaths.FormattingEnabled = true;
-			this.m_lbxPaths.Location = new System.Drawing.Point(6, 19);
-			this.m_lbxPaths.Name = "m_lbxPaths";
-			this.m_lbxPaths.Size = new System.Drawing.Size(387, 69);
-			this.m_lbxPaths.TabIndex = 0;
-			// 
 			// m_btnPathPick
 			// 
 			this.m_btnPathPick.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
@@ -139,6 +129,16 @@ namespace MP3Player
 			this.m_btnPathPick.Text = "...";
 			this.m_btnPathPick.UseVisualStyleBackColor = true;
 			this.m_btnPathPick.Click += new System.EventHandler(this.m_btnPathPick_Click);
+			// 
+			// m_lbxPaths
+			// 
+			this.m_lbxPaths.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+						| System.Windows.Forms.AnchorStyles.Right)));
+			this.m_lbxPaths.FormattingEnabled = true;
+			this.m_lbxPaths.Location = new System.Drawing.Point(6, 19);
+			this.m_lbxPaths.Name = "m_lbxPaths";
+			this.m_lbxPaths.Size = new System.Drawing.Size(387, 69);
+			this.m_lbxPaths.TabIndex = 0;
 			// 
 			// m_rbnRefreshPathFiles
 			// 

@@ -39,6 +39,7 @@ namespace MP3Player
 			this.m_lblCondition = new System.Windows.Forms.Label();
 			this.m_txtCondition = new System.Windows.Forms.TextBox();
 			this.m_btnSaveCondition = new System.Windows.Forms.Button();
+			this.m_lblTime = new System.Windows.Forms.Label();
 			((System.ComponentModel.ISupportInitialize)(this.m_grdResults)).BeginInit();
 			this.SuspendLayout();
 			// 
@@ -156,11 +157,20 @@ namespace MP3Player
 			this.m_btnSaveCondition.UseVisualStyleBackColor = true;
 			this.m_btnSaveCondition.Click += new System.EventHandler(this.m_btnSaveCondition_Click);
 			// 
+			// m_lblTime
+			// 
+			this.m_lblTime.AutoSize = true;
+			this.m_lblTime.Location = new System.Drawing.Point(699, 136);
+			this.m_lblTime.Name = "m_lblTime";
+			this.m_lblTime.Size = new System.Drawing.Size(0, 13);
+			this.m_lblTime.TabIndex = 11;
+			// 
 			// FrmLibrarySQL
 			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.ClientSize = new System.Drawing.Size(784, 442);
+			this.Controls.Add(this.m_lblTime);
 			this.Controls.Add(this.m_btnSaveCondition);
 			this.Controls.Add(this.m_txtCondition);
 			this.Controls.Add(this.m_lblCondition);
@@ -194,5 +204,6 @@ namespace MP3Player
 		private System.Windows.Forms.Label m_lblCondition;
 		private System.Windows.Forms.TextBox m_txtCondition;
 		private System.Windows.Forms.Button m_btnSaveCondition;
+		private System.Windows.Forms.Label m_lblTime;
 	}
 }

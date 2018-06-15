@@ -14,7 +14,7 @@ namespace MP3Player
 		private FrmMain m_frmMain;
 		private FrmVolumePopUp m_frmVolumePopUp;
 		private bool m_bSizing;
-		private int m_nMouseClickXPos;
+		private int m_nMouseClickXPos = 0;
 		private const int WM_NCLBUTTONDOWN = 0xA1;
 		private const int HT_CAPTION = 0x2;
 		private Timer m_tmrTimer = new Timer();
@@ -22,6 +22,7 @@ namespace MP3Player
 		private int m_nCounter = 0;
 		private int m_nDesignHeight = 18;
 		private bool m_bShowRemaining = false;
+		private Point m_ptCursorPosition = Cursor.Position;
 
 		[DllImportAttribute("user32.dll")]
 		public static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
@@ -52,6 +53,9 @@ namespace MP3Player
 				return;
 			}
 
+			m_pnlSeekBar.Visible = MediaUtil.Settings.SeekBarInCompactMode;
+			m_splVariable.Visible = MediaUtil.Settings.SeekBarInCompactMode;
+			m_pnlSeekBar.Width = MediaUtil.Settings.SeekBarWidthInCompactMode;
 			m_frmMain.Height = this.Height;
 		}
 
@@ -139,7 +143,21 @@ namespace MP3Player
 			{
 				string sTime = m_bShowRemaining ? "-" + MediaUtil.MSToTime(m_frmMain.CurrentPlayer.TrackInfo.Duration.Value - value, false) : MediaUtil.MSToTime(value, false);
 				m_lblTrackTime.Text = " " + sTime;
+				int nSeekKnobPosition = (int)(m_frmMain.CurrentPlayer.CurrentPosition * (m_pnlSeekBar.Width - m_pnlSeekKnob.Width));
+				m_pnlSeekKnob.Left = nSeekKnobPosition;
 			}
+		}
+
+		/// <summary>
+		/// Hack to make the splitter have a background image.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_splVariable_Paint(object sender, PaintEventArgs e)
+		{
+			e.Graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
+			e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
+			e.Graphics.DrawImage(global::MP3Player.Properties.Resources.background, -1, 0, m_splVariable.Width + 1, m_splVariable.Height);
 		}
 
 		#region Resizing and Moving Event Handlers
@@ -193,6 +211,51 @@ namespace MP3Player
 				m_pnlResizer.Cursor = Cursors.Default;
 			}
 			m_bSizing = false;
+		}
+
+		private void m_splVariable_SplitterMoved(object sender, SplitterEventArgs e)
+		{
+			MediaUtil.Settings.SeekBarWidthInCompactMode = m_pnlSeekBar.Width;
+		}
+
+		private void m_pnlSeekKnob_MouseDown(object sender, MouseEventArgs e)
+		{
+			if (e.Button == MouseButtons.Left)
+			{
+				m_nMouseClickXPos = e.X;
+			}
+		}
+
+		/// <summary>
+		/// Seeks the audio when the seek knob is dragged.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_pnlSeekKnob_MouseMove(object sender, MouseEventArgs e)
+		{
+			if (m_ptCursorPosition == Cursor.Position)
+			{
+				// Don't keep seeking if the mouse isn't moving
+				return;
+			}
+
+			m_ptCursorPosition = Cursor.Position;
+
+			if (e.Button == MouseButtons.Left)
+			{
+				int nXPos = e.X + m_pnlSeekKnob.Left - m_nMouseClickXPos;
+				if (nXPos < 0)
+				{
+					nXPos = 0;
+				}
+				else if (nXPos > m_pnlSeekBar.Width - m_pnlSeekKnob.Width)
+				{
+					nXPos = m_pnlSeekBar.Width - m_pnlSeekKnob.Width;
+				}
+
+				m_frmMain.CurrentPlayer.CurrentPosition = nXPos / (double)(m_pnlSeekBar.Width - m_pnlSeekKnob.Width);
+				m_pnlSeekKnob.Left = nXPos;
+			}
 		}
 
 		#endregion Resizing and Moving Event Handlers
@@ -463,6 +526,27 @@ namespace MP3Player
 
 				m_frmVolumePopUp.Show();
 				m_frmVolumePopUp.TopMost = m_frmMain.TopMost;
+			}
+		}
+
+		/// <summary>
+		/// Seeks to the position clicked on the seekbar.
+		/// </summary>
+		/// <param name="sender"></param>
+		/// <param name="e"></param>
+		private void m_pnlSeekBar_MouseClick(object sender, MouseEventArgs e)
+		{
+			if (e.Button == MouseButtons.Left)
+			{
+				int nOffset = 0;
+				if (sender == m_pnlSeekBarRight)
+				{
+					nOffset = m_pnlSeekBarRight.Location.X;
+				}
+				double dFractionPlayed = (nOffset + e.X) / (double)(m_pnlSeekBar.Width);
+				int nSeekKnobPosition = (int)(dFractionPlayed * (m_pnlSeekBar.Width - m_pnlSeekKnob.Width));
+				m_pnlSeekKnob.Left = nSeekKnobPosition;
+				m_frmMain.CurrentPlayer.CurrentPosition = dFractionPlayed;
 			}
 		}
 

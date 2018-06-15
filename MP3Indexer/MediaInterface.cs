@@ -4,6 +4,7 @@ using System.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.IO;
+using System.Diagnostics;
 
 namespace MP3Player
 {
@@ -67,7 +68,7 @@ namespace MP3Player
 
 		public bool Initialize(string sFileName, Control ctlContainer, int nStreamNo)
 		{
-			m_sMediaName = "MediaFile" + nStreamNo;
+			m_sMediaName = "MediaFile" + Process.GetCurrentProcess().Id + "S" + nStreamNo;
 			m_sTempFile = m_sMediaName + ".mp3";
 			if (ctlContainer != null)
 			{
@@ -269,7 +270,7 @@ namespace MP3Player
 
 		public void Seek(int nMilliseconds)
 		{
-			if (nMilliseconds > m_nLength)
+			if (nMilliseconds > m_nLength || m_nMCILength == 0 || m_nLength == 0)
 			{
 				return;
 			}

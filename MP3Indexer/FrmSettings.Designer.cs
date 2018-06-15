@@ -67,6 +67,9 @@ namespace MP3Player
 			this.m_lblSeconds = new System.Windows.Forms.Label();
 			this.m_lblPercent = new System.Windows.Forms.Label();
 			this.m_txtTrackPlayCountsPercent = new System.Windows.Forms.TextBox();
+			this.m_chkSeekBarInCompact = new System.Windows.Forms.CheckBox();
+			this.m_lblPlayPauseKey = new System.Windows.Forms.Label();
+			this.m_txtPlayPauseKey = new System.Windows.Forms.TextBox();
 			this.m_grpDefaultAction.SuspendLayout();
 			this.m_gbDefaultFileAction.SuspendLayout();
 			this.m_grpToastScreen.SuspendLayout();
@@ -89,7 +92,7 @@ namespace MP3Player
 			this.m_btnSave.Location = new System.Drawing.Point(390, 382);
 			this.m_btnSave.Name = "m_btnSave";
 			this.m_btnSave.Size = new System.Drawing.Size(75, 23);
-			this.m_btnSave.TabIndex = 23;
+			this.m_btnSave.TabIndex = 27;
 			this.m_btnSave.Text = "Save";
 			this.m_btnSave.UseVisualStyleBackColor = true;
 			this.m_btnSave.Click += new System.EventHandler(this.m_btnSave_Click);
@@ -101,7 +104,7 @@ namespace MP3Player
 			this.m_btnCancel.Location = new System.Drawing.Point(471, 382);
 			this.m_btnCancel.Name = "m_btnCancel";
 			this.m_btnCancel.Size = new System.Drawing.Size(75, 23);
-			this.m_btnCancel.TabIndex = 22;
+			this.m_btnCancel.TabIndex = 28;
 			this.m_btnCancel.Text = "Cancel";
 			this.m_btnCancel.UseVisualStyleBackColor = true;
 			this.m_btnCancel.Click += new System.EventHandler(this.m_btnCancel_Click);
@@ -112,7 +115,7 @@ namespace MP3Player
 			this.m_chkRefreshLoadingPlaylist.Location = new System.Drawing.Point(286, 104);
 			this.m_chkRefreshLoadingPlaylist.Name = "m_chkRefreshLoadingPlaylist";
 			this.m_chkRefreshLoadingPlaylist.Size = new System.Drawing.Size(160, 17);
-			this.m_chkRefreshLoadingPlaylist.TabIndex = 10;
+			this.m_chkRefreshLoadingPlaylist.TabIndex = 13;
 			this.m_chkRefreshLoadingPlaylist.Text = "Refresh full playlist after load";
 			this.m_chkRefreshLoadingPlaylist.UseVisualStyleBackColor = true;
 			// 
@@ -122,46 +125,46 @@ namespace MP3Player
 			this.m_chkRefreshPlaylistAdd.Location = new System.Drawing.Point(286, 127);
 			this.m_chkRefreshPlaylistAdd.Name = "m_chkRefreshPlaylistAdd";
 			this.m_chkRefreshPlaylistAdd.Size = new System.Drawing.Size(189, 17);
-			this.m_chkRefreshPlaylistAdd.TabIndex = 11;
+			this.m_chkRefreshPlaylistAdd.TabIndex = 14;
 			this.m_chkRefreshPlaylistAdd.Text = "Refresh metadata after playlist add";
 			this.m_chkRefreshPlaylistAdd.UseVisualStyleBackColor = true;
 			// 
 			// m_chkShowInTaskbar
 			// 
 			this.m_chkShowInTaskbar.AutoSize = true;
-			this.m_chkShowInTaskbar.Location = new System.Drawing.Point(12, 58);
+			this.m_chkShowInTaskbar.Location = new System.Drawing.Point(12, 81);
 			this.m_chkShowInTaskbar.Name = "m_chkShowInTaskbar";
 			this.m_chkShowInTaskbar.Size = new System.Drawing.Size(102, 17);
-			this.m_chkShowInTaskbar.TabIndex = 2;
+			this.m_chkShowInTaskbar.TabIndex = 3;
 			this.m_chkShowInTaskbar.Text = "Show in taskbar";
 			this.m_chkShowInTaskbar.UseVisualStyleBackColor = true;
 			// 
 			// m_chkShowInTray
 			// 
 			this.m_chkShowInTray.AutoSize = true;
-			this.m_chkShowInTray.Location = new System.Drawing.Point(12, 81);
+			this.m_chkShowInTray.Location = new System.Drawing.Point(12, 104);
 			this.m_chkShowInTray.Name = "m_chkShowInTray";
 			this.m_chkShowInTray.Size = new System.Drawing.Size(119, 17);
-			this.m_chkShowInTray.TabIndex = 3;
+			this.m_chkShowInTray.TabIndex = 4;
 			this.m_chkShowInTray.Text = "Show in system tray";
 			this.m_chkShowInTray.UseVisualStyleBackColor = true;
 			// 
 			// m_chkRememberPlaylist
 			// 
 			this.m_chkRememberPlaylist.AutoSize = true;
-			this.m_chkRememberPlaylist.Location = new System.Drawing.Point(12, 104);
+			this.m_chkRememberPlaylist.Location = new System.Drawing.Point(12, 127);
 			this.m_chkRememberPlaylist.Name = "m_chkRememberPlaylist";
 			this.m_chkRememberPlaylist.Size = new System.Drawing.Size(201, 17);
-			this.m_chkRememberPlaylist.TabIndex = 4;
+			this.m_chkRememberPlaylist.TabIndex = 5;
 			this.m_chkRememberPlaylist.Text = "Remember playlist between sessions:";
 			this.m_chkRememberPlaylist.UseVisualStyleBackColor = true;
 			// 
 			// m_txtDefaultPlaylistFile
 			// 
-			this.m_txtDefaultPlaylistFile.Location = new System.Drawing.Point(32, 127);
+			this.m_txtDefaultPlaylistFile.Location = new System.Drawing.Point(32, 147);
 			this.m_txtDefaultPlaylistFile.Name = "m_txtDefaultPlaylistFile";
 			this.m_txtDefaultPlaylistFile.Size = new System.Drawing.Size(219, 20);
-			this.m_txtDefaultPlaylistFile.TabIndex = 5;
+			this.m_txtDefaultPlaylistFile.TabIndex = 6;
 			// 
 			// m_chkSmoothPlayPause
 			// 
@@ -169,7 +172,7 @@ namespace MP3Player
 			this.m_chkSmoothPlayPause.Location = new System.Drawing.Point(286, 12);
 			this.m_chkSmoothPlayPause.Name = "m_chkSmoothPlayPause";
 			this.m_chkSmoothPlayPause.Size = new System.Drawing.Size(118, 17);
-			this.m_chkSmoothPlayPause.TabIndex = 6;
+			this.m_chkSmoothPlayPause.TabIndex = 7;
 			this.m_chkSmoothPlayPause.Text = "Smooth play/pause";
 			this.m_chkSmoothPlayPause.UseVisualStyleBackColor = true;
 			// 
@@ -179,7 +182,7 @@ namespace MP3Player
 			this.m_chkTrackPlayCounts.Location = new System.Drawing.Point(286, 35);
 			this.m_chkTrackPlayCounts.Name = "m_chkTrackPlayCounts";
 			this.m_chkTrackPlayCounts.Size = new System.Drawing.Size(171, 17);
-			this.m_chkTrackPlayCounts.TabIndex = 7;
+			this.m_chkTrackPlayCounts.TabIndex = 8;
 			this.m_chkTrackPlayCounts.Text = "Track play counts after playing";
 			this.m_chkTrackPlayCounts.UseVisualStyleBackColor = true;
 			// 
@@ -189,7 +192,7 @@ namespace MP3Player
 			this.m_chkRetainTimestamp.Location = new System.Drawing.Point(286, 58);
 			this.m_chkRetainTimestamp.Name = "m_chkRetainTimestamp";
 			this.m_chkRetainTimestamp.Size = new System.Drawing.Size(193, 17);
-			this.m_chkRetainTimestamp.TabIndex = 8;
+			this.m_chkRetainTimestamp.TabIndex = 11;
 			this.m_chkRetainTimestamp.Text = "Retain timestamp when saving tags";
 			this.m_chkRetainTimestamp.UseVisualStyleBackColor = true;
 			// 
@@ -201,7 +204,7 @@ namespace MP3Player
 			this.m_grpDefaultAction.Location = new System.Drawing.Point(12, 280);
 			this.m_grpDefaultAction.Name = "m_grpDefaultAction";
 			this.m_grpDefaultAction.Size = new System.Drawing.Size(260, 90);
-			this.m_grpDefaultAction.TabIndex = 20;
+			this.m_grpDefaultAction.TabIndex = 23;
 			this.m_grpDefaultAction.TabStop = false;
 			this.m_grpDefaultAction.Text = "Default Library Action";
 			// 
@@ -244,17 +247,17 @@ namespace MP3Player
 			this.m_chkIgnoreTheSort.Location = new System.Drawing.Point(286, 81);
 			this.m_chkIgnoreTheSort.Name = "m_chkIgnoreTheSort";
 			this.m_chkIgnoreTheSort.Size = new System.Drawing.Size(154, 17);
-			this.m_chkIgnoreTheSort.TabIndex = 9;
+			this.m_chkIgnoreTheSort.TabIndex = 12;
 			this.m_chkIgnoreTheSort.Text = "Ignore \"The \" when sorting";
 			this.m_chkIgnoreTheSort.UseVisualStyleBackColor = true;
 			// 
 			// m_chkSingleInstance
 			// 
 			this.m_chkSingleInstance.AutoSize = true;
-			this.m_chkSingleInstance.Location = new System.Drawing.Point(12, 35);
+			this.m_chkSingleInstance.Location = new System.Drawing.Point(12, 58);
 			this.m_chkSingleInstance.Name = "m_chkSingleInstance";
 			this.m_chkSingleInstance.Size = new System.Drawing.Size(179, 17);
-			this.m_chkSingleInstance.TabIndex = 1;
+			this.m_chkSingleInstance.TabIndex = 2;
 			this.m_chkSingleInstance.Text = "Force single instance of program";
 			this.m_chkSingleInstance.UseVisualStyleBackColor = true;
 			// 
@@ -267,7 +270,7 @@ namespace MP3Player
 			this.m_gbDefaultFileAction.Location = new System.Drawing.Point(286, 280);
 			this.m_gbDefaultFileAction.Name = "m_gbDefaultFileAction";
 			this.m_gbDefaultFileAction.Size = new System.Drawing.Size(260, 90);
-			this.m_gbDefaultFileAction.TabIndex = 21;
+			this.m_gbDefaultFileAction.TabIndex = 24;
 			this.m_gbDefaultFileAction.TabStop = false;
 			this.m_gbDefaultFileAction.Text = "Default File Action";
 			// 
@@ -310,7 +313,7 @@ namespace MP3Player
 			this.m_chkShowPlaylistIndexInCompactMode.Location = new System.Drawing.Point(286, 150);
 			this.m_chkShowPlaylistIndexInCompactMode.Name = "m_chkShowPlaylistIndexInCompactMode";
 			this.m_chkShowPlaylistIndexInCompactMode.Size = new System.Drawing.Size(199, 17);
-			this.m_chkShowPlaylistIndexInCompactMode.TabIndex = 12;
+			this.m_chkShowPlaylistIndexInCompactMode.TabIndex = 15;
 			this.m_chkShowPlaylistIndexInCompactMode.Text = "Show playlist index in compact mode";
 			this.m_chkShowPlaylistIndexInCompactMode.UseVisualStyleBackColor = true;
 			// 
@@ -322,7 +325,7 @@ namespace MP3Player
 			this.m_grpToastScreen.Location = new System.Drawing.Point(12, 203);
 			this.m_grpToastScreen.Name = "m_grpToastScreen";
 			this.m_grpToastScreen.Size = new System.Drawing.Size(260, 71);
-			this.m_grpToastScreen.TabIndex = 18;
+			this.m_grpToastScreen.TabIndex = 21;
 			this.m_grpToastScreen.TabStop = false;
 			this.m_grpToastScreen.Text = "Toast Notification Screen";
 			// 
@@ -369,7 +372,7 @@ namespace MP3Player
 			this.m_grpToastPosition.Location = new System.Drawing.Point(286, 203);
 			this.m_grpToastPosition.Name = "m_grpToastPosition";
 			this.m_grpToastPosition.Size = new System.Drawing.Size(260, 71);
-			this.m_grpToastPosition.TabIndex = 19;
+			this.m_grpToastPosition.TabIndex = 22;
 			this.m_grpToastPosition.TabStop = false;
 			this.m_grpToastPosition.Text = "Toast Notification Position";
 			// 
@@ -423,7 +426,7 @@ namespace MP3Player
 			this.m_chkShowToastNotifications.Location = new System.Drawing.Point(12, 173);
 			this.m_chkShowToastNotifications.Name = "m_chkShowToastNotifications";
 			this.m_chkShowToastNotifications.Size = new System.Drawing.Size(138, 17);
-			this.m_chkShowToastNotifications.TabIndex = 13;
+			this.m_chkShowToastNotifications.TabIndex = 16;
 			this.m_chkShowToastNotifications.Text = "Show toast notifications";
 			this.m_chkShowToastNotifications.UseVisualStyleBackColor = true;
 			// 
@@ -432,7 +435,7 @@ namespace MP3Player
 			this.m_txtToastSize.Location = new System.Drawing.Point(162, 171);
 			this.m_txtToastSize.Name = "m_txtToastSize";
 			this.m_txtToastSize.Size = new System.Drawing.Size(55, 20);
-			this.m_txtToastSize.TabIndex = 14;
+			this.m_txtToastSize.TabIndex = 17;
 			// 
 			// m_lblPixelsWide
 			// 
@@ -440,7 +443,7 @@ namespace MP3Player
 			this.m_lblPixelsWide.Location = new System.Drawing.Point(223, 174);
 			this.m_lblPixelsWide.Name = "m_lblPixelsWide";
 			this.m_lblPixelsWide.Size = new System.Drawing.Size(73, 13);
-			this.m_lblPixelsWide.TabIndex = 15;
+			this.m_lblPixelsWide.TabIndex = 18;
 			this.m_lblPixelsWide.Text = "pixels wide for";
 			// 
 			// m_txtToastDuration
@@ -448,7 +451,7 @@ namespace MP3Player
 			this.m_txtToastDuration.Location = new System.Drawing.Point(309, 171);
 			this.m_txtToastDuration.Name = "m_txtToastDuration";
 			this.m_txtToastDuration.Size = new System.Drawing.Size(55, 20);
-			this.m_txtToastDuration.TabIndex = 16;
+			this.m_txtToastDuration.TabIndex = 19;
 			// 
 			// m_lblSeconds
 			// 
@@ -456,7 +459,7 @@ namespace MP3Player
 			this.m_lblSeconds.Location = new System.Drawing.Point(370, 174);
 			this.m_lblSeconds.Name = "m_lblSeconds";
 			this.m_lblSeconds.Size = new System.Drawing.Size(47, 13);
-			this.m_lblSeconds.TabIndex = 17;
+			this.m_lblSeconds.TabIndex = 20;
 			this.m_lblSeconds.Text = "seconds";
 			// 
 			// m_lblPercent
@@ -465,7 +468,7 @@ namespace MP3Player
 			this.m_lblPercent.Location = new System.Drawing.Point(503, 35);
 			this.m_lblPercent.Name = "m_lblPercent";
 			this.m_lblPercent.Size = new System.Drawing.Size(43, 13);
-			this.m_lblPercent.TabIndex = 24;
+			this.m_lblPercent.TabIndex = 10;
 			this.m_lblPercent.Text = "percent";
 			// 
 			// m_txtTrackPlayCountsPercent
@@ -473,7 +476,33 @@ namespace MP3Player
 			this.m_txtTrackPlayCountsPercent.Location = new System.Drawing.Point(457, 33);
 			this.m_txtTrackPlayCountsPercent.Name = "m_txtTrackPlayCountsPercent";
 			this.m_txtTrackPlayCountsPercent.Size = new System.Drawing.Size(39, 20);
-			this.m_txtTrackPlayCountsPercent.TabIndex = 7;
+			this.m_txtTrackPlayCountsPercent.TabIndex = 9;
+			// 
+			// m_chkSeekBarInCompact
+			// 
+			this.m_chkSeekBarInCompact.AutoSize = true;
+			this.m_chkSeekBarInCompact.Location = new System.Drawing.Point(12, 35);
+			this.m_chkSeekBarInCompact.Name = "m_chkSeekBarInCompact";
+			this.m_chkSeekBarInCompact.Size = new System.Drawing.Size(181, 17);
+			this.m_chkSeekBarInCompact.TabIndex = 1;
+			this.m_chkSeekBarInCompact.Text = "Show seek bar in compact mode";
+			this.m_chkSeekBarInCompact.UseVisualStyleBackColor = true;
+			// 
+			// m_lblPlayPauseKey
+			// 
+			this.m_lblPlayPauseKey.AutoSize = true;
+			this.m_lblPlayPauseKey.Location = new System.Drawing.Point(12, 385);
+			this.m_lblPlayPauseKey.Name = "m_lblPlayPauseKey";
+			this.m_lblPlayPauseKey.Size = new System.Drawing.Size(135, 13);
+			this.m_lblPlayPauseKey.TabIndex = 25;
+			this.m_lblPlayPauseKey.Text = "Play/Pause Global Hotkey:";
+			// 
+			// m_txtPlayPauseKey
+			// 
+			this.m_txtPlayPauseKey.Location = new System.Drawing.Point(151, 382);
+			this.m_txtPlayPauseKey.Name = "m_txtPlayPauseKey";
+			this.m_txtPlayPauseKey.Size = new System.Drawing.Size(100, 20);
+			this.m_txtPlayPauseKey.TabIndex = 26;
 			// 
 			// FrmSettings
 			// 
@@ -481,6 +510,9 @@ namespace MP3Player
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.CancelButton = this.m_btnCancel;
 			this.ClientSize = new System.Drawing.Size(558, 417);
+			this.Controls.Add(this.m_txtPlayPauseKey);
+			this.Controls.Add(this.m_lblPlayPauseKey);
+			this.Controls.Add(this.m_chkSeekBarInCompact);
 			this.Controls.Add(this.m_txtTrackPlayCountsPercent);
 			this.Controls.Add(this.m_lblPercent);
 			this.Controls.Add(this.m_lblSeconds);
@@ -512,6 +544,7 @@ namespace MP3Player
 			this.MinimizeBox = false;
 			this.Name = "FrmSettings";
 			this.Text = "Settings";
+			this.Load += new System.EventHandler(this.FrmSettings_Load);
 			this.m_grpDefaultAction.ResumeLayout(false);
 			this.m_grpDefaultAction.PerformLayout();
 			this.m_gbDefaultFileAction.ResumeLayout(false);
@@ -566,5 +599,8 @@ namespace MP3Player
 		private System.Windows.Forms.Label m_lblSeconds;
 		private System.Windows.Forms.Label m_lblPercent;
 		private System.Windows.Forms.TextBox m_txtTrackPlayCountsPercent;
+		private System.Windows.Forms.CheckBox m_chkSeekBarInCompact;
+		private System.Windows.Forms.Label m_lblPlayPauseKey;
+		private System.Windows.Forms.TextBox m_txtPlayPauseKey;
 	}
 }
